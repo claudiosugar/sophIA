@@ -48,6 +48,15 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Add the built-in song
+        run: |
+          f=$(ls song 2>/dev/null | grep -iE '\.(mp3|m4a|aac|ogg|wav|flac)$' | head -1 || true)
+          if [ -n "$f" ]; then
+            ext="${f##*.}"
+            cp "song/$f" "web/song.$ext"
+            python3 -c 'import json,sys,os; print(json.dumps({"file": "song." + sys.argv[2], "name": os.path.splitext(sys.argv[1])[0]}))' "$f" "$ext" > web/song.json
+            cat web/song.json
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

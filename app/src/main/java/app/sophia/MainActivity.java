@@ -156,6 +156,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private void loadSettingsIntoUi() {
+        // With a built-in song there's nothing to choose.
+        findViewById(R.id.chooseSong).setVisibility(service.hasBundledSong() ? android.view.View.GONE : android.view.View.VISIBLE);
         noiseVolume.setProgress(toProgress(service.getNoiseVolume()));
         songVolume.setProgress(toProgress(service.getSongVolume()));
         songLoop.setChecked(service.getSongLoop());

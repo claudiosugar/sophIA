@@ -289,7 +289,16 @@ $('keepAwake').onchange = (e) => { e.target.checked ? (isPlaying() && holdWake()
 $('stopAll').onclick = stopAll;
 ['play', 'pause'].forEach(ev => { noiseEl.addEventListener(ev, render); songEl.addEventListener(ev, render); });
 
-loadSong().then(useSong);
+// A song built into SophIA (from the repository's song/ folder) wins over a chosen file.
+fetch('song.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then((builtIn) => {
+  if (builtIn) {
+    songUrl = builtIn.file; songEl.src = songUrl; songName = builtIn.name;
+    $('chooseBtn').parentElement.style.display = 'none';
+    render();
+  } else {
+    loadSong().then(useSong);
+  }
+});
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>

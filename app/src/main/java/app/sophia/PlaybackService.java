@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.AssetFileDescriptor;
 import android.content.pm.ServiceInfo;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
@@ -64,6 +65,7 @@ public class PlaybackService extends Service {
     private boolean foreground;
     private long timerEndsAt; // 0 = no timer
     private String lastError;
+    private String bundledSong; // file name of the song built into the app, if any
     private Listener listener;
 
     private final AudioRouting.OnRoutingChangedListener routingListener = r -> notifyChanged();
@@ -103,6 +105,7 @@ public class PlaybackService extends Service {
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
+        bundledSong = findBundledSong();
         noise = new NoisePlayer(attributes);
         noise.setType(getNoiseType());
         noise.setVolume(getNoiseVolume());
@@ -189,11 +192,32 @@ public class PlaybackService extends Service {
     }
 
     boolean hasSong() {
-        return getSongUri() != null;
+        return bundledSong != null || getSongUri() != null;
+    }
+
+    boolean hasBundledSong() {
+        return bundledSong != null;
     }
 
     String getSongName() {
+        if (bundledSong != null) {
+            int dot = bundledSong.lastIndexOf('.');
+            return dot > 0 ? bundledSong.substring(0, dot) : bundledSong;
+        }
         return prefs.getString("songName", null);
+    }
+
+    private String findBundledSong() {
+        try {
+            String[] files = getAssets().list("");
+            if (files != null) {
+                for (String f : files) {
+                    if (f.toLowerCase().matches(".+\\.(mp3|m4a|aac|ogg|wav|flac)")) return f;
+                }
+            }
+        } catch (java.io.IOException ignored) {
+        }
+        return null;
     }
 
     Uri getSongUri() {
@@ -237,14 +261,20 @@ public class PlaybackService extends Service {
 
     void playSong() {
         Uri uri = getSongUri();
-        if (uri == null) return;
+        if (bundledSong == null && uri == null) return;
         releaseSong();
         lastError = null;
 
         MediaPlayer mp = new MediaPlayer();
         mp.setAudioAttributes(attributes);
         try {
-            mp.setDataSource(this, uri);
+            if (bundledSong != null) {
+                try (AssetFileDescriptor afd = getAssets().openFd(bundledSong)) {
+                    mp.setDataSource(afd);
+                }
+            } else {
+                mp.setDataSource(this, uri);
+            }
         } catch (Exception e) {
             mp.release();
             lastError = "Couldn't open the song file. Please choose it again.";

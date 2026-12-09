@@ -31,6 +31,15 @@ android {
         }
     }
 
+    sourceSets {
+        // The song in the repository's song/ folder is built into the app.
+        main.assets.srcDir '../song'
+    }
+
+    androidResources {
+        noCompress 'flac'
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
