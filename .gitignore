@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# Never commit music files: songs are loaded on the phone only.
+*.mp3
+*.m4a
+*.aac
+*.wav
+*.flac
+*.ogg

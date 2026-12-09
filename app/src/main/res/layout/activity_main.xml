@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SophIA"
+            android:textColor="@color/accent"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Sleepy sounds from the phone speaker"
+            android:textColor="@color/muted"
+            android:textSize="15sp" />
+
+        <!-- Where the sound is going -->
+        <LinearLayout style="@style/Card">
+            <TextView
+                android:id="@+id/routeStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Nothing playing"
+                android:textColor="@color/text"
+                android:textSize="16sp" />
+            <TextView
+                android:id="@+id/routeHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="SophIA always plays from the phone's own speaker, so your headphones stay free for your music."
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- White noise -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="White noise" />
+
+            <Button
+                android:id="@+id/noiseButton"
+                style="@style/BigButton"
+                android:text="▶  Play white noise" />
+
+            <TextView style="@style/Label" android:text="Sound" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+                <Button android:id="@+id/typeWhite" style="@style/SmallButton" android:text="White" />
+                <Button android:id="@+id/typePink" style="@style/SmallButton" android:text="Pink" />
+                <Button android:id="@+id/typeBrown" style="@style/SmallButton" android:text="Brown" />
+            </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="White is hissy · Pink is softer · Brown is a deep rumble"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
+
+            <TextView style="@style/Label" android:text="Volume" />
+            <SeekBar android:id="@+id/noiseVolume" style="@style/Slider" />
+        </LinearLayout>
+
+        <!-- Song -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Song" />
+
+            <TextView
+                android:id="@+id/songName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="No song chosen yet"
+                android:textColor="@color/text"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/songButton"
+                style="@style/BigButton"
+                android:text="▶  Play song" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+                <Button android:id="@+id/chooseSong" style="@style/SmallButton" android:text="Choose song file…" />
+            </LinearLayout>
+
+            <CheckBox android:id="@+id/songLoop" style="@style/Check" android:text="Repeat the song" />
+            <CheckBox android:id="@+id/songThenNoise" style="@style/Check" android:text="When the song ends, start white noise" />
+
+            <TextView style="@style/Label" android:text="Volume" />
+            <SeekBar android:id="@+id/songVolume" style="@style/Slider" />
+        </LinearLayout>
+
+        <!-- Sleep timer -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Sleep timer" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/timerOff" style="@style/SmallButton" android:text="Off" />
+                <Button android:id="@+id/timer30" style="@style/SmallButton" android:text="30 min" />
+                <Button android:id="@+id/timer60" style="@style/SmallButton" android:text="1 h" />
+                <Button android:id="@+id/timer120" style="@style/SmallButton" android:text="2 h" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/timerStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Plays until you stop it"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/stopAll"
+            style="@style/BigButton"
+            android:layout_marginBottom="14dp"
+            android:text="■  Stop everything" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:text="Tip: the phone speaker has its own volume. Set it with the volume buttons before you connect your headphones, then use the sliders above."
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

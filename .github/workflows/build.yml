@@ -1,0 +1,56 @@
+name: Build SophIA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+
+      - name: Build the APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publish the APK as the "latest" download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk SophIA.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest SophIA.apk \
+            --target "$GITHUB_SHA" \
+            --title "SophIA for Android (build ${{ github.run_number }})" \
+            --notes "Open this page on your Android phone and tap SophIA.apk to download and install."
+
+  iphone:
+    name: iPhone web version
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
