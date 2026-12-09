@@ -32,6 +32,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private static final int[] TIMER_MINUTES = {0, 30, 60, 120};
     private SeekBar noiseVolume, songVolume;
     private CheckBox songLoop, songThenNoise;
+    private String updateUrl;
 
     private final ServiceConnection connection = new ServiceConnection() {
         @Override
@@ -126,6 +127,18 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             if (service != null) service.setSongThenNoise(checked);
         });
 
+        Button update = findViewById(R.id.updateButton);
+        update.setOnClickListener(v -> {
+            if (updateUrl == null) return;
+            if (Updater.install(this, updateUrl, () -> {
+                update.setEnabled(true);
+                update.setText("⬆  Update failed · tap to try again");
+            })) {
+                update.setEnabled(false);
+                update.setText("Downloading update…");
+            }
+        });
+
         findViewById(R.id.stopAll).setOnClickListener(v -> {
             if (service != null) service.stopAll(1.5f);
         });
@@ -135,6 +148,13 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     protected void onStart() {
         super.onStart();
         bindService(new Intent(this, PlaybackService.class), connection, Context.BIND_AUTO_CREATE);
+        Updater.check(this, (build, url) -> {
+            updateUrl = url;
+            Button update = findViewById(R.id.updateButton);
+            update.setEnabled(true);
+            update.setText("⬆  New version · tap to update");
+            update.setVisibility(android.view.View.VISIBLE);
+        });
     }
 
     @Override
