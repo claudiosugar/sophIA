@@ -49,6 +49,20 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         setContentView(R.layout.activity_main);
         // The volume buttons control media volume while SophIA is open.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        // Android 15+ draws apps under the status and navigation bars: keep SophIA clear of them.
+        findViewById(R.id.root).setOnApplyWindowInsetsListener((v, insets) -> {
+            int l, t, r, b;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout());
+                l = i.left; t = i.top; r = i.right; b = i.bottom;
+            } else {
+                l = insets.getSystemWindowInsetLeft(); t = insets.getSystemWindowInsetTop();
+                r = insets.getSystemWindowInsetRight(); b = insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(l, t, r, b);
+            return insets;
+        });
 
         routeWarning = findViewById(R.id.routeWarning);
         noiseButton = findViewById(R.id.noiseButton);
