@@ -19,47 +19,30 @@
   html,body { margin:0; background:var(--bg); color:var(--text);
     font:16px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
   main { max-width:520px; margin:0 auto;
-    padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
-  h1 { margin:0; color:var(--accent); font-size:34px; }
-  .sub { color:var(--muted); margin:0 0 16px; }
-  .card { background:var(--card); border-radius:20px; padding:18px; margin-bottom:14px; }
-  h2 { margin:0 0 10px; font-size:20px; }
-  .big { display:block; width:100%; height:64px; border:0; border-radius:32px; background:var(--btn);
-    color:var(--text); font-size:20px; font-family:inherit; cursor:pointer; }
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); }
+  h1 { margin:0 0 10px; color:var(--accent); font-size:24px; }
+  .card { background:var(--card); border-radius:18px; padding:12px; margin-bottom:10px; }
+  .big { display:block; width:100%; height:56px; border:0; border-radius:28px; background:var(--btn);
+    color:var(--text); font-size:18px; font-family:inherit; cursor:pointer; }
   .big.on { background:var(--on); }
-  .row { display:flex; gap:6px; margin-top:6px; }
-  .chip { flex:1; height:48px; border:0; border-radius:24px; background:var(--chip); color:var(--text);
-    font-size:15px; font-family:inherit; cursor:pointer; }
+  .row { display:flex; gap:6px; margin-top:8px; }
+  .chip { flex:1; height:42px; border:0; border-radius:21px; background:var(--chip); color:var(--text);
+    font-size:14px; font-family:inherit; cursor:pointer; padding:0; }
   .chip.sel { background:var(--on); }
-  .label { color:var(--muted); font-size:14px; margin-top:12px; }
-  .small { color:var(--muted); font-size:13px; margin-top:6px; }
-  label.check { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:15px; }
-  label.check input { width:22px; height:22px; accent-color:var(--accent); }
-  #status { font-size:16px; }
-  #status.good { color:var(--good); }
+  .label { color:var(--muted); font-size:13px; }
 </style>
 </head>
 <body>
 <main>
   <h1>SophIA</h1>
-  <p class="sub">Sleepy sounds for baby</p>
 
   <div class="card">
-    <div id="status">Nothing playing</div>
-    <div class="small">On iPhone, SophIA plays through whatever is connected (speaker or headphones) and pauses other music while it plays. iPhone doesn't let one app use the speaker while another uses headphones.</div>
-  </div>
-
-  <div class="card">
-    <h2>White noise</h2>
     <button class="big" id="noiseBtn">▶&nbsp; Play white noise</button>
-    <div class="label">Sound</div>
     <div class="row" id="types">
       <button class="chip" data-type="white">White</button>
       <button class="chip" data-type="pink">Pink</button>
       <button class="chip" data-type="brown">Brown</button>
     </div>
-    <div class="small">White is hissy · Pink is softer · Brown is a deep rumble</div>
-    <div class="label">Level</div>
     <div class="row" id="levels">
       <button class="chip" data-level="0.25">Soft</button>
       <button class="chip" data-level="0.5">Medium</button>
@@ -68,28 +51,21 @@
   </div>
 
   <div class="card">
-    <h2>Song</h2>
-    <div id="songName" style="margin-bottom:10px">♪  Happy</div>
     <button class="big" id="songBtn">▶&nbsp; Play song</button>
-    <label class="check"><input type="checkbox" id="loop"> Repeat the song</label>
-    <label class="check"><input type="checkbox" id="thenNoise"> When the song ends, start white noise</label>
-    <div class="small">Use the volume buttons on the side of the phone to change loudness.</div>
+    <div class="row"><button class="chip" id="loop">🔁 Repeat</button></div>
   </div>
 
   <div class="card">
-    <h2>Sleep timer</h2>
+    <div class="label">Stop after</div>
     <div class="row" id="timers">
-      <button class="chip" data-min="0">Off</button>
+      <button class="chip" data-min="0">Never</button>
       <button class="chip" data-min="30">30 min</button>
       <button class="chip" data-min="60">1 h</button>
       <button class="chip" data-min="120">2 h</button>
     </div>
-    <div class="small" id="timerStatus">Plays until you stop it</div>
-    <label class="check"><input type="checkbox" id="keepAwake"> Keep the screen on while playing</label>
   </div>
 
   <button class="big" id="stopAll">■&nbsp; Stop everything</button>
-  <p class="small">Tip: in Safari, tap Share → "Add to Home Screen" to get SophIA as an app icon.</p>
 </main>
 
 <audio id="noise" loop playsinline preload="auto"></audio>
@@ -99,7 +75,7 @@
 const $ = (id) => document.getElementById(id);
 const noiseEl = $('noise'), songEl = $('song');
 const settings = Object.assign(
-  { type: 'pink', level: '0.5', loop: true, thenNoise: false, timer: 0 },
+  { type: 'pink', level: '0.5', loop: true, timer: 0 },
   JSON.parse(localStorage.getItem('sophia') || '{}'));
 const save = () => localStorage.setItem('sophia', JSON.stringify(settings));
 
@@ -166,39 +142,24 @@ function playSong() {
 }
 function stopSong() { songEl.pause(); songEl.currentTime = 0; }
 
-songEl.addEventListener('ended', () => {
-  if (settings.thenNoise && !settings.loop) playNoise();
-  render();
-});
+songEl.addEventListener('ended', render);
 
-// ---------- Timer, screen, lock screen ----------
-let timerEndsAt = 0, wakeLock = null;
+// ---------- Timer, lock screen ----------
+let timerEndsAt = 0;
 function setTimer(min) {
   settings.timer = min; save();
   timerEndsAt = min > 0 ? Date.now() + min * 60000 : 0;
   render();
 }
 function stopAll() {
-  stopNoise(); stopSong(); timerEndsAt = 0; render(); releaseWake();
+  stopNoise(); stopSong(); timerEndsAt = 0; render();
 }
 setInterval(() => {
   if (timerEndsAt && Date.now() >= timerEndsAt) { timerEndsAt = 0; stopAll(); }
   if (timerEndsAt) render();
 }, 1000);
 
-async function holdWake() {
-  if ($('keepAwake').checked && 'wakeLock' in navigator && !wakeLock) {
-    try { wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener('release', () => wakeLock = null); } catch {}
-  }
-}
-function releaseWake() { if (wakeLock) { wakeLock.release(); wakeLock = null; } }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && isPlaying()) holdWake();
-});
-
 function started() {
-  holdWake();
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: 'SophIA', artist: 'Sleepy sounds',
       artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
@@ -210,28 +171,26 @@ function started() {
 
 // ---------- UI ----------
 const isPlaying = () => !noiseEl.paused || !songEl.paused;
+const TIMER_LABELS = { 0: 'Never', 30: '30 min', 60: '1 h', 120: '2 h' };
 function render() {
   const nOn = !noiseEl.paused, sOn = !songEl.paused;
   $('noiseBtn').textContent = nOn ? '■  Stop white noise' : '▶  Play white noise';
   $('noiseBtn').classList.toggle('on', nOn);
-  $('songBtn').textContent = !songUrl ? 'Loading song…' : sOn ? '■  Stop song' : '▶  Play song';
+  $('songBtn').textContent = !songUrl ? 'Loading song…' : (sOn ? '■  Stop ' : '▶  Play ') + (songName || 'song');
   $('songBtn').classList.toggle('on', sOn);
-  $('songName').textContent = songName ? '♪  ' + songName : '';
+  $('loop').classList.toggle('sel', settings.loop);
   document.querySelectorAll('#types .chip').forEach(b => b.classList.toggle('sel', b.dataset.type === settings.type));
   document.querySelectorAll('#levels .chip').forEach(b => b.classList.toggle('sel', b.dataset.level === settings.level));
+  // The chosen sleep-timer chip shows the time left.
   const tSel = timerEndsAt ? settings.timer : 0;
-  document.querySelectorAll('#timers .chip').forEach(b => b.classList.toggle('sel', +b.dataset.min === tSel));
-  if (timerEndsAt) {
-    const s = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
-    $('timerStatus').textContent = `Stops in ${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-  } else $('timerStatus').textContent = 'Plays until you stop it';
-  $('loop').checked = settings.loop;
-  $('thenNoise').checked = settings.thenNoise;
-  $('thenNoise').disabled = settings.loop;
-  const st = $('status');
-  st.textContent = nOn && sOn ? '🔊  Playing white noise and song' : nOn ? '🔊  Playing white noise'
-                 : sOn ? '🔊  Playing song' : 'Nothing playing';
-  st.classList.toggle('good', nOn || sOn);
+  const s = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
+  document.querySelectorAll('#timers .chip').forEach(b => {
+    const sel = +b.dataset.min === tSel;
+    b.classList.toggle('sel', sel);
+    b.textContent = sel && timerEndsAt
+      ? `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`
+      : TIMER_LABELS[b.dataset.min];
+  });
 }
 
 $('noiseBtn').onclick = () => noiseEl.paused ? playNoise() : stopNoise();
@@ -239,9 +198,7 @@ $('songBtn').onclick = () => songEl.paused ? playSong() : stopSong();
 document.querySelectorAll('#types .chip').forEach(b => b.onclick = () => { settings.type = b.dataset.type; save(); prepareNoise(); render(); });
 document.querySelectorAll('#levels .chip').forEach(b => b.onclick = () => { settings.level = b.dataset.level; save(); prepareNoise(); render(); });
 document.querySelectorAll('#timers .chip').forEach(b => b.onclick = () => setTimer(+b.dataset.min));
-$('loop').onchange = (e) => { settings.loop = e.target.checked; songEl.loop = settings.loop; save(); render(); };
-$('thenNoise').onchange = (e) => { settings.thenNoise = e.target.checked; save(); };
-$('keepAwake').onchange = (e) => { e.target.checked ? (isPlaying() && holdWake()) : releaseWake(); };
+$('loop').onclick = () => { settings.loop = !settings.loop; songEl.loop = settings.loop; save(); render(); };
 $('stopAll').onclick = stopAll;
 ['play', 'pause'].forEach(ev => { noiseEl.addEventListener(ev, render); songEl.addEventListener(ev, render); });
 

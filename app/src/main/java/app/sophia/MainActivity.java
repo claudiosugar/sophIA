@@ -12,7 +12,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,12 +20,12 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
     private PlaybackService service;
 
-    private TextView routeStatus, routeHint, songName, timerStatus;
-    private Button noiseButton, songButton;
+    private TextView routeWarning;
+    private Button noiseButton, songButton, songLoop;
     private Button[] typeButtons, timerButtons;
     private static final int[] TIMER_MINUTES = {0, 30, 60, 120};
+    private static final String[] TIMER_LABELS = {"Never", "30 min", "1 h", "2 h"};
     private SeekBar noiseVolume, songVolume;
-    private CheckBox songLoop, songThenNoise;
     private String updateUrl;
 
     private final ServiceConnection connection = new ServiceConnection() {
@@ -51,16 +50,12 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         // The volume buttons control media volume while SophIA is open.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
-        routeStatus = findViewById(R.id.routeStatus);
-        routeHint = findViewById(R.id.routeHint);
-        songName = findViewById(R.id.songName);
-        timerStatus = findViewById(R.id.timerStatus);
+        routeWarning = findViewById(R.id.routeWarning);
         noiseButton = findViewById(R.id.noiseButton);
         songButton = findViewById(R.id.songButton);
         noiseVolume = findViewById(R.id.noiseVolume);
         songVolume = findViewById(R.id.songVolume);
         songLoop = findViewById(R.id.songLoop);
-        songThenNoise = findViewById(R.id.songThenNoise);
         typeButtons = new Button[]{
                 findViewById(R.id.typeWhite), findViewById(R.id.typePink), findViewById(R.id.typeBrown)};
         timerButtons = new Button[]{
@@ -109,12 +104,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             }
         });
 
-        songLoop.setOnCheckedChangeListener((b, checked) -> {
-            if (service != null) service.setSongLoop(checked);
-            songThenNoise.setEnabled(!checked);
-        });
-        songThenNoise.setOnCheckedChangeListener((b, checked) -> {
-            if (service != null) service.setSongThenNoise(checked);
+        songLoop.setOnClickListener(v -> {
+            if (service == null) return;
+            service.setSongLoop(!service.getSongLoop());
+            songLoop.setSelected(service.getSongLoop());
         });
 
         Button update = findViewById(R.id.updateButton);
@@ -168,9 +161,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void loadSettingsIntoUi() {
         noiseVolume.setProgress(toProgress(service.getNoiseVolume()));
         songVolume.setProgress(toProgress(service.getSongVolume()));
-        songLoop.setChecked(service.getSongLoop());
-        songThenNoise.setChecked(service.getSongThenNoise());
-        songThenNoise.setEnabled(!service.getSongLoop());
+        songLoop.setSelected(service.getSongLoop());
+        // "Start white noise when the song ends" is no longer offered.
+        service.setSongThenNoise(false);
     }
 
     @Override
@@ -190,47 +183,28 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         boolean songOn = service.isSongPlaying();
         String name = service.getSongName();
-        songName.setText(name == null ? "" : "♪  " + name);
+        if (name == null) name = "song";
         songButton.setText(!service.hasSong() ? "No song in this build"
-                : songOn ? "■  Stop song" : "▶  Play song");
+                : (songOn ? "■  Stop " : "▶  Play ") + name);
         songButton.setActivated(songOn);
 
-        // Sleep timer
+        // Sleep timer: the chosen chip shows the time left.
         long left = service.timerRemaining();
         int choice = left > 0 ? service.getTimerChoice() : 0;
-        for (int i = 0; i < timerButtons.length; i++) timerButtons[i].setSelected(TIMER_MINUTES[i] == choice);
-        if (left > 0) {
-            long totalSec = left / 1000;
-            timerStatus.setText(String.format("Fades out and stops in %d:%02d:%02d",
-                    totalSec / 3600, (totalSec / 60) % 60, totalSec % 60));
-        } else {
-            timerStatus.setText("Plays until you stop it");
+        for (int i = 0; i < timerButtons.length; i++) {
+            boolean sel = TIMER_MINUTES[i] == choice;
+            timerButtons[i].setSelected(sel);
+            if (sel && left > 0) {
+                long sec = left / 1000;
+                timerButtons[i].setText(String.format("%d:%02d:%02d", sec / 3600, (sec / 60) % 60, sec % 60));
+            } else {
+                timerButtons[i].setText(TIMER_LABELS[i]);
+            }
         }
 
-        // Where is the sound going?
-        boolean headphones = service.headphonesConnected();
-        switch (service.route()) {
-            case NOTHING_PLAYING:
-                routeStatus.setText(headphones
-                        ? "🎧  Headphones connected · ready"
-                        : "Nothing playing");
-                routeStatus.setTextColor(getColor(R.color.text));
-                routeHint.setText("SophIA always plays from the phone's own speaker, so your headphones stay free for your music.");
-                break;
-            case SPEAKER:
-                routeStatus.setText("🔊  Playing from the phone speaker");
-                routeStatus.setTextColor(getColor(R.color.good));
-                routeHint.setText(headphones
-                        ? "Your headphones are free for your own music."
-                        : "Connect your headphones any time; SophIA stays on the speaker.");
-                break;
-            case ELSEWHERE:
-                routeStatus.setText("⚠  Your phone sent SophIA to the headphones");
-                routeStatus.setTextColor(getColor(R.color.warn));
-                routeHint.setText("Some phones won't split sound while wired headphones are plugged in. "
-                        + "Bluetooth headphones usually work.");
-                break;
-        }
+        // Only speak up when the phone sends SophIA somewhere other than the speaker.
+        routeWarning.setVisibility(service.route() == PlaybackService.Route.ELSEWHERE
+                ? android.view.View.VISIBLE : android.view.View.GONE);
 
         String error = service.takeLastError();
         if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
