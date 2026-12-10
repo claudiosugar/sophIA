@@ -84,8 +84,7 @@
 
         <!-- Sound settings -->
         <LinearLayout style="@style/Card">
-            <TextView style="@style/Label" android:text="Tipo de ruido" />
-            <LinearLayout style="@style/Row">
+            <LinearLayout style="@style/Row" android:layout_marginTop="0dp">
                 <Button android:id="@+id/typeWhite" style="@style/SmallButton" android:text="Blanco" />
                 <Button android:id="@+id/typePink" style="@style/SmallButton" android:text="Rosa" />
                 <Button android:id="@+id/typeBrown" style="@style/SmallButton" android:layout_marginEnd="0dp" android:text="Marrón" />

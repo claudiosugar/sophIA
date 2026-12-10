@@ -61,13 +61,12 @@
 
   <div class="tiles">
     <button class="tile" id="noiseBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="noiseIcon" d="M8 5v14l11-7z"/></svg></span>
-      <span><span class="t">Ruido</span><span class="s" id="noiseState">Toca para oír</span></span></button>
+      <span><span class="t">Ruido</span><span class="s" id="noiseState">&nbsp;</span></span></button>
     <button class="tile" id="songBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="songIcon" d="M8 5v14l11-7z"/></svg></span>
       <span><span class="t" id="songTitle">Canción</span><span class="s" id="songState">Cargando…</span></span></button>
   </div>
 
   <div class="card">
-    <div class="label">Tipo de ruido</div>
     <div class="row" id="types">
       <button class="chip" data-type="white">Blanco</button>
       <button class="chip" data-type="pink">Rosa</button>
@@ -203,12 +202,12 @@ function render() {
   const nOn = !noiseEl.paused, sOn = !songEl.paused;
   $('noiseBtn').classList.toggle('on', nOn);
   $('noiseIcon').setAttribute('d', nOn ? STOP : PLAY);
-  $('noiseState').textContent = nOn ? 'Sonando' : 'Toca para oír';
+  $('noiseState').textContent = nOn ? 'Sonando' : '\u00a0';
   $('noiseBtn').setAttribute('aria-label', nOn ? 'Parar el ruido blanco' : 'Poner ruido blanco');
   $('songBtn').classList.toggle('on', sOn);
   $('songIcon').setAttribute('d', sOn ? STOP : PLAY);
   $('songTitle').textContent = songName || 'Canción';
-  $('songState').textContent = !songUrl ? 'Cargando…' : sOn ? 'Sonando' : 'Toca para oír';
+  $('songState').textContent = !songUrl ? 'Cargando…' : sOn ? 'Sonando' : '\u00a0';
   $('songBtn').setAttribute('aria-label', (sOn ? 'Parar ' : 'Poner ') + (songName || 'la canción'));
   $('loop').classList.toggle('sel', settings.loop);
   $('loop').setAttribute('aria-checked', settings.loop);

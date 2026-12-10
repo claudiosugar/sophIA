@@ -202,7 +202,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         boolean noiseOn = service.isNoisePlaying();
         setTile(noiseButton, noiseIcon, noiseOn, R.color.lavender);
-        noiseState.setText(noiseOn ? "Sonando" : "Toca para oír");
+        noiseState.setText(noiseOn ? "Sonando" : "");
         noiseButton.setContentDescription(noiseOn ? "Parar el ruido blanco" : "Poner ruido blanco");
 
         int type = service.getNoiseType();
@@ -213,7 +213,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         songTitle.setText(name == null ? "Canción" : name);
         setTile(songButton, songIcon, songOn, R.color.peach);
         songState.setText(!service.hasSong() ? "No hay canción"
-                : songOn ? "Sonando" : "Toca para oír");
+                : songOn ? "Sonando" : "");
         songButton.setContentDescription((songOn ? "Parar " : "Poner ") + songTitle.getText());
 
         // Sleep timer: the chosen chip shows the time left.
