@@ -20,7 +20,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
     private PlaybackService service;
 
-    private TextView routeWarning, noiseState, songTitle, songState;
+    private TextView routeWarning, songTitle;
     private android.view.View noiseButton, songButton;
     private android.widget.ImageView noiseIcon, songIcon;
     private android.widget.Switch songLoop;
@@ -67,10 +67,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         });
 
         routeWarning = findViewById(R.id.routeWarning);
-        noiseState = findViewById(R.id.noiseState);
         noiseIcon = findViewById(R.id.noiseIcon);
         songTitle = findViewById(R.id.songTitle);
-        songState = findViewById(R.id.songState);
         songIcon = findViewById(R.id.songIcon);
 
         // SophÍA, with the ÍA in violet italics, as in the logo.
@@ -202,7 +200,6 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         boolean noiseOn = service.isNoisePlaying();
         setTile(noiseButton, noiseIcon, noiseOn, R.color.lavender);
-        noiseState.setText(noiseOn ? "Sonando" : "");
         noiseButton.setContentDescription(noiseOn ? "Parar el ruido blanco" : "Poner ruido blanco");
 
         int type = service.getNoiseType();
@@ -212,8 +209,6 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         String name = service.getSongName();
         songTitle.setText(name == null ? "Canción" : name);
         setTile(songButton, songIcon, songOn, R.color.peach);
-        songState.setText(!service.hasSong() ? "No hay canción"
-                : songOn ? "Sonando" : "");
         songButton.setContentDescription((songOn ? "Parar " : "Poner ") + songTitle.getText());
 
         // Sleep timer: the chosen chip shows the time left.
