@@ -37,7 +37,6 @@
   label.check input { width:22px; height:22px; accent-color:var(--accent); }
   #status { font-size:16px; }
   #status.good { color:var(--good); }
-  input[type=file] { display:none; }
 </style>
 </head>
 <body>
@@ -70,12 +69,8 @@
 
   <div class="card">
     <h2>Song</h2>
-    <div id="songName" style="margin-bottom:10px">No song chosen yet</div>
-    <button class="big" id="songBtn">Choose a song to play</button>
-    <div class="row" style="margin-top:10px">
-      <button class="chip" id="chooseBtn">Choose song file…</button>
-    </div>
-    <input type="file" id="file" accept="audio/*">
+    <div id="songName" style="margin-bottom:10px">♪  Happy</div>
+    <button class="big" id="songBtn">▶&nbsp; Play song</button>
     <label class="check"><input type="checkbox" id="loop"> Repeat the song</label>
     <label class="check"><input type="checkbox" id="thenNoise"> When the song ends, start white noise</label>
     <div class="small">Use the volume buttons on the side of the phone to change loudness.</div>
@@ -161,41 +156,10 @@ function prepareNoise() {
 function playNoise() { prepareNoise(); noiseEl.play().catch(() => {}); started(); }
 function stopNoise() { noiseEl.pause(); }
 
-// ---------- Song: kept on this phone in the browser's storage ----------
-let songUrl = null;
-function db() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open('sophia', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('files');
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  });
-}
-async function saveSong(file) {
-  const d = await db();
-  await new Promise((res, rej) => {
-    const tx = d.transaction('files', 'readwrite');
-    tx.objectStore('files').put({ blob: file, name: file.name }, 'song');
-    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-  });
-}
-async function loadSong() {
-  const d = await db();
-  return new Promise((res) => {
-    const r = d.transaction('files').objectStore('files').get('song');
-    r.onsuccess = () => res(r.result || null); r.onerror = () => res(null);
-  });
-}
-let songName = null;
-function useSong(rec) {
-  if (!rec) return;
-  if (songUrl) URL.revokeObjectURL(songUrl);
-  songUrl = URL.createObjectURL(rec.blob);
-  songEl.src = songUrl;
-  songName = rec.name.replace(/\.[^.]+$/, '');
-  render();
-}
+// ---------- Song: built into SophIA from the repository's song/ folder ----------
+let songUrl = null, songName = null;
 function playSong() {
-  if (!songUrl) { $('file').click(); return; }
+  if (!songUrl) return;
   songEl.loop = settings.loop;
   songEl.play().catch(() => {});
   started();
@@ -250,9 +214,9 @@ function render() {
   const nOn = !noiseEl.paused, sOn = !songEl.paused;
   $('noiseBtn').textContent = nOn ? '■  Stop white noise' : '▶  Play white noise';
   $('noiseBtn').classList.toggle('on', nOn);
-  $('songBtn').textContent = !songUrl ? 'Choose a song to play' : sOn ? '■  Stop song' : '▶  Play song';
+  $('songBtn').textContent = !songUrl ? 'Loading song…' : sOn ? '■  Stop song' : '▶  Play song';
   $('songBtn').classList.toggle('on', sOn);
-  $('songName').textContent = songName ? '♪  ' + songName : 'No song chosen yet';
+  $('songName').textContent = songName ? '♪  ' + songName : '';
   document.querySelectorAll('#types .chip').forEach(b => b.classList.toggle('sel', b.dataset.type === settings.type));
   document.querySelectorAll('#levels .chip').forEach(b => b.classList.toggle('sel', b.dataset.level === settings.level));
   const tSel = timerEndsAt ? settings.timer : 0;
@@ -272,14 +236,6 @@ function render() {
 
 $('noiseBtn').onclick = () => noiseEl.paused ? playNoise() : stopNoise();
 $('songBtn').onclick = () => songEl.paused ? playSong() : stopSong();
-$('chooseBtn').onclick = () => $('file').click();
-$('file').onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  const wasPlaying = !songEl.paused;
-  useSong({ blob: f, name: f.name });
-  try { await saveSong(f); } catch { alert('Saved for now, but the phone could not store the song for next time.'); }
-  if (wasPlaying) playSong();
-};
 document.querySelectorAll('#types .chip').forEach(b => b.onclick = () => { settings.type = b.dataset.type; save(); prepareNoise(); render(); });
 document.querySelectorAll('#levels .chip').forEach(b => b.onclick = () => { settings.level = b.dataset.level; save(); prepareNoise(); render(); });
 document.querySelectorAll('#timers .chip').forEach(b => b.onclick = () => setTimer(+b.dataset.min));
@@ -289,15 +245,9 @@ $('keepAwake').onchange = (e) => { e.target.checked ? (isPlaying() && holdWake()
 $('stopAll').onclick = stopAll;
 ['play', 'pause'].forEach(ev => { noiseEl.addEventListener(ev, render); songEl.addEventListener(ev, render); });
 
-// A song built into SophIA (from the repository's song/ folder) wins over a chosen file.
+// The song is built into SophIA from the repository's song/ folder.
 fetch('song.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then((builtIn) => {
-  if (builtIn) {
-    songUrl = builtIn.file; songEl.src = songUrl; songName = builtIn.name;
-    $('chooseBtn').parentElement.style.display = 'none';
-    render();
-  } else {
-    loadSong().then(useSong);
-  }
+  if (builtIn) { songUrl = builtIn.file; songEl.src = songUrl; songName = builtIn.name; render(); }
 });
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

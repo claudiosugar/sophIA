@@ -7,13 +7,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.media.AudioManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.provider.OpenableColumns;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.SeekBar;
@@ -21,8 +18,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity implements PlaybackService.Listener {
-
-    private static final int PICK_SONG = 1;
 
     private PlaybackService service;
 
@@ -81,16 +76,11 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         songButton.setOnClickListener(v -> {
             if (service == null) return;
-            if (!service.hasSong()) {
-                pickSong();
-                return;
-            }
+            if (!service.hasSong()) return;
             askForNotificationPermission();
             if (service.isSongPlaying()) service.stopSong();
             else service.playSong();
         });
-
-        findViewById(R.id.chooseSong).setOnClickListener(v -> pickSong());
 
         for (int i = 0; i < typeButtons.length; i++) {
             final int type = i;
@@ -176,8 +166,6 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private void loadSettingsIntoUi() {
-        // With a built-in song there's nothing to choose.
-        findViewById(R.id.chooseSong).setVisibility(service.hasBundledSong() ? android.view.View.GONE : android.view.View.VISIBLE);
         noiseVolume.setProgress(toProgress(service.getNoiseVolume()));
         songVolume.setProgress(toProgress(service.getSongVolume()));
         songLoop.setChecked(service.getSongLoop());
@@ -202,8 +190,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         boolean songOn = service.isSongPlaying();
         String name = service.getSongName();
-        songName.setText(name == null ? "No song chosen yet" : "♪  " + name);
-        songButton.setText(!service.hasSong() ? "Choose a song to play"
+        songName.setText(name == null ? "" : "♪  " + name);
+        songButton.setText(!service.hasSong() ? "No song in this build"
                 : songOn ? "■  Stop song" : "▶  Play song");
         songButton.setActivated(songOn);
 
@@ -246,42 +234,6 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         String error = service.takeLastError();
         if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
-    }
-
-    // ---------- Choosing the song file ----------
-
-    private void pickSong() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("audio/*");
-        startActivityForResult(intent, PICK_SONG);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != PICK_SONG || resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
-        try {
-            // Keep access to the file after the phone restarts.
-            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (SecurityException ignored) {
-        }
-        String name = displayName(uri);
-        if (service != null) service.setSong(uri, name);
-    }
-
-    private String displayName(Uri uri) {
-        try (Cursor c = getContentResolver().query(uri,
-                new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (c != null && c.moveToFirst()) {
-                String n = c.getString(0);
-                int dot = n.lastIndexOf('.');
-                return dot > 0 ? n.substring(0, dot) : n;
-            }
-        } catch (Exception ignored) {
-        }
-        return "Your song";
     }
 
     private void askForNotificationPermission() {
