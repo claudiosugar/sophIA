@@ -503,7 +503,7 @@ public class PlaybackService extends Service {
 
         return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("SophIA is playing")
+                .setContentTitle("SophÍA is playing")
                 .setContentText(text + " · phone speaker")
                 .setContentIntent(open)
                 .setOngoing(true)

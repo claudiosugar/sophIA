@@ -1,5 +1,5 @@
 // Lets SophIA open with no internet (e.g. in a dark nursery with Wi-Fi off).
-const CACHE = 'sophia-v3';
+const CACHE = 'sophia-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'song.json', 'song.mp3'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
 self.addEventListener('activate', (e) => e.waitUntil(

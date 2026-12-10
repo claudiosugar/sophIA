@@ -9,21 +9,36 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
 
-        <TextView
+        <!-- Logo: moon lullaby + SophÍA -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="SophIA"
-            android:textColor="@color/accent"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:layout_marginBottom="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/logo" />
+            <TextView
+                android:id="@+id/wordmark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="serif"
+                android:text="SophÍA"
+                android:textColor="@color/ink"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/updateButton"
             style="@style/BigButton"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="12dp"
             android:visibility="gone"
             android:text="⬆  New version · tap to update" />
 
@@ -32,55 +47,74 @@
             android:id="@+id/routeWarning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="12dp"
             android:visibility="gone"
             android:text="⚠  Playing in the headphones, not the speaker. Bluetooth headphones usually work."
             android:textColor="@color/warn"
             android:textSize="14sp" />
 
-        <!-- White noise -->
-        <LinearLayout style="@style/Card">
-            <Button
+        <!-- The two big tiles -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
                 android:id="@+id/noiseButton"
-                style="@style/BigButton"
-                android:text="▶  Play white noise" />
+                style="@style/Tile"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/tile_noise">
+                <ImageView android:id="@+id/noiseIcon" style="@style/TileCircle" android:importantForAccessibility="no" />
+                <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+                <TextView style="@style/TileTitle" android:text="Noise" />
+                <TextView android:id="@+id/noiseState" style="@style/Label" android:textColor="#4F4875" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/songButton"
+                style="@style/Tile"
+                android:background="@drawable/tile_song">
+                <ImageView android:id="@+id/songIcon" style="@style/TileCircle" android:importantForAccessibility="no" />
+                <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+                <TextView android:id="@+id/songTitle" style="@style/TileTitle" android:text="Song" />
+                <TextView android:id="@+id/songState" style="@style/Label" android:textColor="#6E4A3A" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Sound settings -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/Label" android:text="Noise sound" />
             <LinearLayout style="@style/Row">
                 <Button android:id="@+id/typeWhite" style="@style/SmallButton" android:text="White" />
                 <Button android:id="@+id/typePink" style="@style/SmallButton" android:text="Pink" />
                 <Button android:id="@+id/typeBrown" style="@style/SmallButton" android:layout_marginEnd="0dp" android:text="Brown" />
             </LinearLayout>
-            <SeekBar android:id="@+id/noiseVolume" style="@style/Slider" />
-        </LinearLayout>
+            <SeekBar android:id="@+id/noiseVolume" style="@style/Slider" android:contentDescription="Noise volume" />
 
-        <!-- Song -->
-        <LinearLayout style="@style/Card">
-            <Button
-                android:id="@+id/songButton"
-                style="@style/BigButton"
-                android:text="▶  Play song" />
-            <LinearLayout style="@style/Row" android:gravity="center_vertical">
-                <Button
-                    android:id="@+id/songLoop"
-                    style="@style/SmallButton"
-                    android:layout_width="96dp"
-                    android:layout_weight="0"
-                    android:text="🔁 Repeat" />
-                <SeekBar
-                    android:id="@+id/songVolume"
-                    style="@style/Slider"
-                    android:layout_width="0dp"
-                    android:layout_weight="1" />
-            </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="6dp"
+                android:background="@color/line" />
+
+            <Switch
+                android:id="@+id/songLoop"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:text="Repeat the song"
+                android:textColor="@color/ink"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:thumbTint="@color/white"
+                android:trackTint="@color/ink" />
+            <SeekBar android:id="@+id/songVolume" style="@style/Slider" android:contentDescription="Song volume" />
         </LinearLayout>
 
         <!-- Sleep timer: the chosen chip counts down -->
         <LinearLayout style="@style/Card">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Stop after"
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
+            <TextView style="@style/Label" android:text="Stop after" />
             <LinearLayout style="@style/Row">
                 <Button android:id="@+id/timerOff" style="@style/SmallButton" android:text="Never" />
                 <Button android:id="@+id/timer30" style="@style/SmallButton" android:text="30 min" />
@@ -92,6 +126,6 @@
         <Button
             android:id="@+id/stopAll"
             style="@style/BigButton"
-            android:text="■  Stop everything" />
+            android:text="Stop everything" />
     </LinearLayout>
 </ScrollView>

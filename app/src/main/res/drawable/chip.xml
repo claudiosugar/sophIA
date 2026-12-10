@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
-        <shape><solid android:color="#6A5ACD" /><corners android:radius="24dp" /></shape>
+        <shape><solid android:color="@color/ink" /><corners android:radius="22dp" /></shape>
     </item>
     <item android:state_pressed="true">
-        <shape><solid android:color="#4A4290" /><corners android:radius="24dp" /></shape>
+        <shape><solid android:color="#E4DED5" /><corners android:radius="22dp" /></shape>
     </item>
     <item>
-        <shape>
-            <solid android:color="#2E2A55" />
-            <corners android:radius="24dp" />
-        </shape>
+        <shape><solid android:color="@color/chip" /><corners android:radius="22dp" /></shape>
     </item>
 </selector>

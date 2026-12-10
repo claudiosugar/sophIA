@@ -3,41 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SophIA</title>
-<meta name="theme-color" content="#16142A">
+<title>SophÍA</title>
+<meta name="theme-color" content="#FBF6EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SophIA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SophÍA">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  :root { --bg:#16142A; --card:#232042; --accent:#B9A7FF; --btn:#3B3470; --on:#6A5ACD;
-          --chip:#2E2A55; --text:#F1EEFF; --muted:#A9A3CC; --good:#8EE3B5; }
+  :root { --bg:#FBF6EF; --card:#FFFFFF; --ink:#2E2A4A; --lav:#DCD3FB; --peach:#FFD9C7;
+          --violet:#6A5ACD; --chip:#F2EEE8; --line:#EFE9E1; --muted:#6A6585; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; background:var(--bg); color:var(--text);
-    font:16px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
-  main { max-width:520px; margin:0 auto;
-    padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); }
-  h1 { margin:0 0 10px; color:var(--accent); font-size:24px; }
-  .card { background:var(--card); border-radius:18px; padding:12px; margin-bottom:10px; }
-  .big { display:block; width:100%; height:56px; border:0; border-radius:28px; background:var(--btn);
-    color:var(--text); font-size:18px; font-family:inherit; cursor:pointer; }
-  .big.on { background:var(--on); }
-  .row { display:flex; gap:6px; margin-top:8px; }
-  .chip { flex:1; height:42px; border:0; border-radius:21px; background:var(--chip); color:var(--text);
-    font-size:14px; font-family:inherit; cursor:pointer; padding:0; }
-  .chip.sel { background:var(--on); }
-  .label { color:var(--muted); font-size:13px; }
+  html,body { margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.35 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  button { font-family:inherit; color:inherit; border:0; cursor:pointer; }
+  main { max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:12px;
+    padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; gap:10px; }
+  .mark { font:600 28px Georgia, "Times New Roman", serif; }
+  .mark i { color:var(--violet); }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tile { height:clamp(140px, 26vh, 220px); border-radius:30px; padding:18px; text-align:left;
+    display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; }
+  #noiseBtn { background:var(--lav); } #songBtn { background:var(--peach); }
+  .dot { width:56px; height:56px; border-radius:28px; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .tile.on .dot { background:var(--ink); }
+  .dot svg { width:22px; height:22px; fill:var(--ink); }
+  #noiseBtn.on .dot svg { fill:var(--lav); } #songBtn.on .dot svg { fill:var(--peach); }
+  .t { display:block; font-size:22px; font-weight:800; }
+  .s { display:block; font-size:14px; }
+  #noiseBtn .s { color:#4F4875; } #songBtn .s { color:#6E4A3A; }
+  .card { background:var(--card); border-radius:26px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .label { color:var(--muted); font-size:14px; }
+  .row { display:flex; gap:6px; }
+  .chip { flex:1; height:42px; border-radius:21px; background:var(--chip); font-size:15px; padding:0; }
+  .chip.sel { background:var(--ink); color:#fff; }
+  .switch { display:flex; justify-content:space-between; align-items:center; background:none; padding:10px 0 0;
+    border-top:1px solid var(--line); font-size:16px; font-weight:800; }
+  .knob { width:52px; height:30px; border-radius:15px; background:#CFC9DA; position:relative; transition:background .2s; }
+  .knob::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:12px; background:#fff; transition:left .2s; }
+  .switch.sel .knob { background:var(--ink); } .switch.sel .knob::after { left:25px; }
+  .big { height:56px; border-radius:28px; background:var(--ink); color:#fff; font-size:17px; font-weight:800; }
+  @media (max-height: 620px) {
+    main { gap:10px; } .tile { height:120px; padding:14px; } .dot { width:48px; height:48px; }
+    .card { padding:12px; gap:8px; } .chip { height:40px; } .big { height:50px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>SophIA</h1>
+  <header>
+    <svg width="38" height="38" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#2E2A4A"/><path d="M66 26a36 36 0 1 0 30 56a30 30 0 1 1 -30 -56z" fill="#FFD9C7"/><circle cx="78" cy="50" r="6" fill="#DCD3FB"/><path d="M84 50V30l10 4" stroke="#DCD3FB" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <div class="mark">Soph<i>ÍA</i></div>
+  </header>
+
+  <div class="tiles">
+    <button class="tile" id="noiseBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="noiseIcon" d="M8 5v14l11-7z"/></svg></span>
+      <span><span class="t">Noise</span><span class="s" id="noiseState">Tap to play</span></span></button>
+    <button class="tile" id="songBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="songIcon" d="M8 5v14l11-7z"/></svg></span>
+      <span><span class="t" id="songTitle">Song</span><span class="s" id="songState">Loading…</span></span></button>
+  </div>
 
   <div class="card">
-    <button class="big" id="noiseBtn">▶&nbsp; Play white noise</button>
+    <div class="label">Noise sound</div>
     <div class="row" id="types">
       <button class="chip" data-type="white">White</button>
       <button class="chip" data-type="pink">Pink</button>
@@ -48,11 +78,7 @@
       <button class="chip" data-level="0.5">Medium</button>
       <button class="chip" data-level="0.9">Loud</button>
     </div>
-  </div>
-
-  <div class="card">
-    <button class="big" id="songBtn">▶&nbsp; Play song</button>
-    <div class="row"><button class="chip" id="loop">🔁 Repeat</button></div>
+    <button class="switch" id="loop" role="switch">Repeat the song <span class="knob"></span></button>
   </div>
 
   <div class="card">
@@ -65,7 +91,7 @@
     </div>
   </div>
 
-  <button class="big" id="stopAll">■&nbsp; Stop everything</button>
+  <button class="big" id="stopAll">Stop everything</button>
 </main>
 
 <audio id="noise" loop playsinline preload="auto"></audio>
@@ -161,7 +187,7 @@ setInterval(() => {
 
 function started() {
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: 'SophIA', artist: 'Sleepy sounds',
+    navigator.mediaSession.metadata = new MediaMetadata({ title: 'SophÍA', artist: 'Sleepy sounds',
       artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
     navigator.mediaSession.setActionHandler('pause', stopAll);
     navigator.mediaSession.setActionHandler('stop', stopAll);
@@ -172,13 +198,20 @@ function started() {
 // ---------- UI ----------
 const isPlaying = () => !noiseEl.paused || !songEl.paused;
 const TIMER_LABELS = { 0: 'Never', 30: '30 min', 60: '1 h', 120: '2 h' };
+const PLAY = 'M8 5v14l11-7z', STOP = 'M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z';
 function render() {
   const nOn = !noiseEl.paused, sOn = !songEl.paused;
-  $('noiseBtn').textContent = nOn ? '■  Stop white noise' : '▶  Play white noise';
   $('noiseBtn').classList.toggle('on', nOn);
-  $('songBtn').textContent = !songUrl ? 'Loading song…' : (sOn ? '■  Stop ' : '▶  Play ') + (songName || 'song');
+  $('noiseIcon').setAttribute('d', nOn ? STOP : PLAY);
+  $('noiseState').textContent = nOn ? 'Playing' : 'Tap to play';
+  $('noiseBtn').setAttribute('aria-label', nOn ? 'Stop white noise' : 'Play white noise');
   $('songBtn').classList.toggle('on', sOn);
+  $('songIcon').setAttribute('d', sOn ? STOP : PLAY);
+  $('songTitle').textContent = songName || 'Song';
+  $('songState').textContent = !songUrl ? 'Loading…' : sOn ? 'Playing' : settings.loop ? 'Tap to play · repeats' : 'Tap to play';
+  $('songBtn').setAttribute('aria-label', (sOn ? 'Stop ' : 'Play ') + (songName || 'song'));
   $('loop').classList.toggle('sel', settings.loop);
+  $('loop').setAttribute('aria-checked', settings.loop);
   document.querySelectorAll('#types .chip').forEach(b => b.classList.toggle('sel', b.dataset.type === settings.type));
   document.querySelectorAll('#levels .chip').forEach(b => b.classList.toggle('sel', b.dataset.level === settings.level));
   // The chosen sleep-timer chip shows the time left.

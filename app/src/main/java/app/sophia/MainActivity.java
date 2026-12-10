@@ -20,8 +20,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
     private PlaybackService service;
 
-    private TextView routeWarning;
-    private Button noiseButton, songButton, songLoop;
+    private TextView routeWarning, noiseState, songTitle, songState;
+    private android.view.View noiseButton, songButton;
+    private android.widget.ImageView noiseIcon, songIcon;
+    private android.widget.Switch songLoop;
     private Button[] typeButtons, timerButtons;
     private static final int[] TIMER_MINUTES = {0, 30, 60, 120};
     private static final String[] TIMER_LABELS = {"Never", "30 min", "1 h", "2 h"};
@@ -65,6 +67,17 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         });
 
         routeWarning = findViewById(R.id.routeWarning);
+        noiseState = findViewById(R.id.noiseState);
+        noiseIcon = findViewById(R.id.noiseIcon);
+        songTitle = findViewById(R.id.songTitle);
+        songState = findViewById(R.id.songState);
+        songIcon = findViewById(R.id.songIcon);
+
+        // SophÍA, with the ÍA in violet italics, as in the logo.
+        android.text.SpannableString mark = new android.text.SpannableString("SophÍA");
+        mark.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD_ITALIC), 4, 6, 0);
+        mark.setSpan(new android.text.style.ForegroundColorSpan(getColor(R.color.violet)), 4, 6, 0);
+        ((TextView) findViewById(R.id.wordmark)).setText(mark);
         noiseButton = findViewById(R.id.noiseButton);
         songButton = findViewById(R.id.songButton);
         noiseVolume = findViewById(R.id.noiseVolume);
@@ -118,10 +131,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             }
         });
 
-        songLoop.setOnClickListener(v -> {
-            if (service == null) return;
-            service.setSongLoop(!service.getSongLoop());
-            songLoop.setSelected(service.getSongLoop());
+        songLoop.setOnCheckedChangeListener((b, checked) -> {
+            if (service != null) service.setSongLoop(checked);
+            refresh();
         });
 
         Button update = findViewById(R.id.updateButton);
@@ -175,7 +187,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private void loadSettingsIntoUi() {
         noiseVolume.setProgress(toProgress(service.getNoiseVolume()));
         songVolume.setProgress(toProgress(service.getSongVolume()));
-        songLoop.setSelected(service.getSongLoop());
+        songLoop.setChecked(service.getSongLoop());
         // "Start white noise when the song ends" is no longer offered.
         service.setSongThenNoise(false);
     }
@@ -189,18 +201,20 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         if (service == null) return;
 
         boolean noiseOn = service.isNoisePlaying();
-        noiseButton.setText(noiseOn ? "■  Stop white noise" : "▶  Play white noise");
-        noiseButton.setActivated(noiseOn);
+        setTile(noiseButton, noiseIcon, noiseOn, R.color.lavender);
+        noiseState.setText(noiseOn ? "Playing" : "Tap to play");
+        noiseButton.setContentDescription(noiseOn ? "Stop white noise" : "Play white noise");
 
         int type = service.getNoiseType();
         for (int i = 0; i < typeButtons.length; i++) typeButtons[i].setSelected(i == type);
 
         boolean songOn = service.isSongPlaying();
         String name = service.getSongName();
-        if (name == null) name = "song";
-        songButton.setText(!service.hasSong() ? "No song in this build"
-                : (songOn ? "■  Stop " : "▶  Play ") + name);
-        songButton.setActivated(songOn);
+        songTitle.setText(name == null ? "Song" : name);
+        setTile(songButton, songIcon, songOn, R.color.peach);
+        songState.setText(!service.hasSong() ? "No song in this build"
+                : songOn ? "Playing" : service.getSongLoop() ? "Tap to play · repeats" : "Tap to play");
+        songButton.setContentDescription((songOn ? "Stop " : "Play ") + songTitle.getText());
 
         // Sleep timer: the chosen chip shows the time left.
         long left = service.timerRemaining();
@@ -222,6 +236,13 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         String error = service.takeLastError();
         if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+    }
+
+    // A playing tile shows a stop button on dark ink; an idle one, a play button on white.
+    private void setTile(android.view.View tile, android.widget.ImageView icon, boolean on, int tileColor) {
+        icon.setBackgroundResource(on ? R.drawable.circle_ink : R.drawable.circle_white);
+        icon.setImageResource(on ? R.drawable.ic_stop : R.drawable.ic_play);
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(on ? tileColor : R.color.ink)));
     }
 
     private void askForNotificationPermission() {

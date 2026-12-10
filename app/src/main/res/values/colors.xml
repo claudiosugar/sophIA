@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#16142A</color>
-    <color name="card">#232042</color>
-    <color name="accent">#B9A7FF</color>
-    <color name="accent_dark">#3B3470</color>
-    <color name="text">#F1EEFF</color>
-    <color name="muted">#A9A3CC</color>
-    <color name="good">#8EE3B5</color>
-    <color name="warn">#FFC98A</color>
+    <!-- Daydream -->
+    <color name="bg">#FBF6EF</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#2E2A4A</color>
+    <color name="lavender">#DCD3FB</color>
+    <color name="peach">#FFD9C7</color>
+    <color name="violet">#6A5ACD</color>
+    <color name="chip">#F2EEE8</color>
+    <color name="line">#EFE9E1</color>
+    <color name="muted">#6A6585</color>
+    <color name="warn">#A4481A</color>
+    <color name="white">#FFFFFF</color>
 </resources>
