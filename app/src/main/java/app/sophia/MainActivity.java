@@ -26,7 +26,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private android.widget.Switch songLoop;
     private Button[] typeButtons, timerButtons;
     private static final int[] TIMER_MINUTES = {0, 30, 60, 120};
-    private static final String[] TIMER_LABELS = {"Never", "30 min", "1 h", "2 h"};
+    private static final String[] TIMER_LABELS = {"Nunca", "30 min", "1 h", "2 h"};
     private SeekBar noiseVolume, songVolume;
     private String updateUrl;
 
@@ -141,10 +141,10 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             if (updateUrl == null) return;
             if (Updater.install(this, updateUrl, () -> {
                 update.setEnabled(true);
-                update.setText("⬆  Update failed · tap to try again");
+                update.setText("⬆  Falló la actualización · toca para reintentar");
             })) {
                 update.setEnabled(false);
-                update.setText("Downloading update…");
+                update.setText("Descargando actualización…");
             }
         });
 
@@ -161,7 +161,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             updateUrl = url;
             Button update = findViewById(R.id.updateButton);
             update.setEnabled(true);
-            update.setText("⬆  New version · tap to update");
+            update.setText("⬆  Nueva versión · toca para actualizar");
             update.setVisibility(android.view.View.VISIBLE);
         });
     }
@@ -202,19 +202,19 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
 
         boolean noiseOn = service.isNoisePlaying();
         setTile(noiseButton, noiseIcon, noiseOn, R.color.lavender);
-        noiseState.setText(noiseOn ? "Playing" : "Tap to play");
-        noiseButton.setContentDescription(noiseOn ? "Stop white noise" : "Play white noise");
+        noiseState.setText(noiseOn ? "Sonando" : "Toca para oír");
+        noiseButton.setContentDescription(noiseOn ? "Parar el ruido blanco" : "Poner ruido blanco");
 
         int type = service.getNoiseType();
         for (int i = 0; i < typeButtons.length; i++) typeButtons[i].setSelected(i == type);
 
         boolean songOn = service.isSongPlaying();
         String name = service.getSongName();
-        songTitle.setText(name == null ? "Song" : name);
+        songTitle.setText(name == null ? "Canción" : name);
         setTile(songButton, songIcon, songOn, R.color.peach);
-        songState.setText(!service.hasSong() ? "No song in this build"
-                : songOn ? "Playing" : service.getSongLoop() ? "Tap to play · repeats" : "Tap to play");
-        songButton.setContentDescription((songOn ? "Stop " : "Play ") + songTitle.getText());
+        songState.setText(!service.hasSong() ? "No hay canción"
+                : songOn ? "Sonando" : "Toca para oír");
+        songButton.setContentDescription((songOn ? "Parar " : "Poner ") + songTitle.getText());
 
         // Sleep timer: the chosen chip shows the time left.
         long left = service.timerRemaining();

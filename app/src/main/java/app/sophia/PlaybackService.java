@@ -114,7 +114,7 @@ public class PlaybackService extends Service {
         wakeLock.setReferenceCounted(false);
         audioManager.registerAudioDeviceCallback(deviceCallback, main);
 
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Playing sounds",
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Sonidos en reproducción",
                 NotificationManager.IMPORTANCE_LOW);
         channel.setShowBadge(false);
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
@@ -277,7 +277,7 @@ public class PlaybackService extends Service {
             }
         } catch (Exception e) {
             mp.release();
-            lastError = "Couldn't open the song file. Please choose it again.";
+            lastError = "No se pudo abrir la canción.";
             notifyChanged();
             return;
         }
@@ -306,7 +306,7 @@ public class PlaybackService extends Service {
         mp.setOnErrorListener((p, what, extra) -> {
             if (song == p) {
                 releaseSong();
-                lastError = "The song couldn't be played. Try a different file (MP3 or M4A work best).";
+                lastError = "No se pudo reproducir la canción.";
                 afterSomethingStopped(0);
                 notifyChanged();
             }
@@ -489,10 +489,10 @@ public class PlaybackService extends Service {
 
     private Notification buildNotification() {
         String text;
-        if (noise.isPlaying() && songPlaying) text = "White noise and song";
-        else if (songPlaying) text = "Song";
-        else if (noise.isPlaying()) text = "White noise";
-        else text = "Stopping…";
+        if (noise.isPlaying() && songPlaying) text = "Ruido blanco y canción";
+        else if (songPlaying) text = "Canción";
+        else if (noise.isPlaying()) text = "Ruido blanco";
+        else text = "Parando…";
 
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -503,14 +503,14 @@ public class PlaybackService extends Service {
 
         return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("SophÍA is playing")
-                .setContentText(text + " · phone speaker")
+                .setContentTitle("SophÍA está sonando")
+                .setContentText(text + " · altavoz del teléfono")
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setShowWhen(false)
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .addAction(new Notification.Action.Builder(
-                        Icon.createWithResource(this, R.drawable.ic_notify), "Stop", stop).build())
+                        Icon.createWithResource(this, R.drawable.ic_notify), "Parar", stop).build())
                 .build();
     }
 

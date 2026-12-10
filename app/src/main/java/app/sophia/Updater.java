@@ -62,7 +62,7 @@ final class Updater {
     /** Returns false if the person first needs to allow SophIA to install updates. */
     static boolean install(Activity activity, String apkUrl, Runnable onFailure) {
         if (!activity.getPackageManager().canRequestPackageInstalls()) {
-            Toast.makeText(activity, "Allow SophIA to install updates, then come back and tap Update again.",
+            Toast.makeText(activity, "Permite que SophÍA instale actualizaciones y vuelve a tocar Actualizar.",
                     Toast.LENGTH_LONG).show();
             activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + activity.getPackageName())));

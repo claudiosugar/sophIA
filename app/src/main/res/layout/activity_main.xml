@@ -40,7 +40,7 @@
             style="@style/BigButton"
             android:layout_marginBottom="12dp"
             android:visibility="gone"
-            android:text="⬆  New version · tap to update" />
+            android:text="⬆  Nueva versión · toca para actualizar" />
 
         <!-- Shown only when the phone sends SophIA to the headphones -->
         <TextView
@@ -49,7 +49,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:visibility="gone"
-            android:text="⚠  Playing in the headphones, not the speaker. Bluetooth headphones usually work."
+            android:text="⚠  Suena por los auriculares, no por el altavoz. Con auriculares Bluetooth suele funcionar."
             android:textColor="@color/warn"
             android:textSize="14sp" />
 
@@ -67,7 +67,7 @@
                 android:background="@drawable/tile_noise">
                 <ImageView android:id="@+id/noiseIcon" style="@style/TileCircle" android:importantForAccessibility="no" />
                 <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-                <TextView style="@style/TileTitle" android:text="Noise" />
+                <TextView style="@style/TileTitle" android:text="Ruido" />
                 <TextView android:id="@+id/noiseState" style="@style/Label" android:textColor="#4F4875" />
             </LinearLayout>
 
@@ -77,20 +77,20 @@
                 android:background="@drawable/tile_song">
                 <ImageView android:id="@+id/songIcon" style="@style/TileCircle" android:importantForAccessibility="no" />
                 <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-                <TextView android:id="@+id/songTitle" style="@style/TileTitle" android:text="Song" />
+                <TextView android:id="@+id/songTitle" style="@style/TileTitle" android:text="Canción" />
                 <TextView android:id="@+id/songState" style="@style/Label" android:textColor="#6E4A3A" />
             </LinearLayout>
         </LinearLayout>
 
         <!-- Sound settings -->
         <LinearLayout style="@style/Card">
-            <TextView style="@style/Label" android:text="Noise sound" />
+            <TextView style="@style/Label" android:text="Tipo de ruido" />
             <LinearLayout style="@style/Row">
-                <Button android:id="@+id/typeWhite" style="@style/SmallButton" android:text="White" />
-                <Button android:id="@+id/typePink" style="@style/SmallButton" android:text="Pink" />
-                <Button android:id="@+id/typeBrown" style="@style/SmallButton" android:layout_marginEnd="0dp" android:text="Brown" />
+                <Button android:id="@+id/typeWhite" style="@style/SmallButton" android:text="Blanco" />
+                <Button android:id="@+id/typePink" style="@style/SmallButton" android:text="Rosa" />
+                <Button android:id="@+id/typeBrown" style="@style/SmallButton" android:layout_marginEnd="0dp" android:text="Marrón" />
             </LinearLayout>
-            <SeekBar android:id="@+id/noiseVolume" style="@style/Slider" android:contentDescription="Noise volume" />
+            <SeekBar android:id="@+id/noiseVolume" style="@style/Slider" android:contentDescription="Volumen del ruido" />
 
             <View
                 android:layout_width="match_parent"
@@ -103,20 +103,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="4dp"
-                android:text="Repeat the song"
+                android:text="Repetir la canción"
                 android:textColor="@color/ink"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:thumbTint="@color/white"
                 android:trackTint="@color/ink" />
-            <SeekBar android:id="@+id/songVolume" style="@style/Slider" android:contentDescription="Song volume" />
+            <SeekBar android:id="@+id/songVolume" style="@style/Slider" android:contentDescription="Volumen de la canción" />
         </LinearLayout>
 
         <!-- Sleep timer: the chosen chip counts down -->
         <LinearLayout style="@style/Card">
-            <TextView style="@style/Label" android:text="Stop after" />
+            <TextView style="@style/Label" android:text="Apagar en" />
             <LinearLayout style="@style/Row">
-                <Button android:id="@+id/timerOff" style="@style/SmallButton" android:text="Never" />
+                <Button android:id="@+id/timerOff" style="@style/SmallButton" android:text="Nunca" />
                 <Button android:id="@+id/timer30" style="@style/SmallButton" android:text="30 min" />
                 <Button android:id="@+id/timer60" style="@style/SmallButton" android:text="1 h" />
                 <Button android:id="@+id/timer120" style="@style/SmallButton" android:layout_marginEnd="0dp" android:text="2 h" />
@@ -126,6 +126,6 @@
         <Button
             android:id="@+id/stopAll"
             style="@style/BigButton"
-            android:text="Stop everything" />
+            android:text="Parar todo" />
     </LinearLayout>
 </ScrollView>

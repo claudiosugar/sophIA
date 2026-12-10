@@ -18,7 +18,7 @@ public class UpdateReceiver extends BroadcastReceiver {
                 context.startActivity(confirm);
             }
         } else if (status != PackageInstaller.STATUS_SUCCESS) {
-            Toast.makeText(context, "The update didn't install. You can get it from the GitHub Releases page.",
+            Toast.makeText(context, "La actualización no se instaló. Puedes descargarla desde la página de Releases de GitHub.",
                     Toast.LENGTH_LONG).show();
         }
     }

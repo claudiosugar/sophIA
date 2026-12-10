@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -28,7 +28,7 @@
   .tile { height:clamp(140px, 26vh, 220px); border-radius:30px; padding:18px; text-align:left;
     display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; }
   #noiseBtn { background:var(--lav); } #songBtn { background:var(--peach); }
-  .dot { width:56px; height:56px; border-radius:28px; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .dot { flex-shrink:0; width:56px; height:56px; border-radius:28px; background:#fff; display:flex; align-items:center; justify-content:center; }
   .tile.on .dot { background:var(--ink); }
   .dot svg { width:22px; height:22px; fill:var(--ink); }
   #noiseBtn.on .dot svg { fill:var(--lav); } #songBtn.on .dot svg { fill:var(--peach); }
@@ -61,37 +61,37 @@
 
   <div class="tiles">
     <button class="tile" id="noiseBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="noiseIcon" d="M8 5v14l11-7z"/></svg></span>
-      <span><span class="t">Noise</span><span class="s" id="noiseState">Tap to play</span></span></button>
+      <span><span class="t">Ruido</span><span class="s" id="noiseState">Toca para oír</span></span></button>
     <button class="tile" id="songBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="songIcon" d="M8 5v14l11-7z"/></svg></span>
-      <span><span class="t" id="songTitle">Song</span><span class="s" id="songState">Loading…</span></span></button>
+      <span><span class="t" id="songTitle">Canción</span><span class="s" id="songState">Cargando…</span></span></button>
   </div>
 
   <div class="card">
-    <div class="label">Noise sound</div>
+    <div class="label">Tipo de ruido</div>
     <div class="row" id="types">
-      <button class="chip" data-type="white">White</button>
-      <button class="chip" data-type="pink">Pink</button>
-      <button class="chip" data-type="brown">Brown</button>
+      <button class="chip" data-type="white">Blanco</button>
+      <button class="chip" data-type="pink">Rosa</button>
+      <button class="chip" data-type="brown">Marrón</button>
     </div>
     <div class="row" id="levels">
-      <button class="chip" data-level="0.25">Soft</button>
-      <button class="chip" data-level="0.5">Medium</button>
-      <button class="chip" data-level="0.9">Loud</button>
+      <button class="chip" data-level="0.25">Suave</button>
+      <button class="chip" data-level="0.5">Medio</button>
+      <button class="chip" data-level="0.9">Fuerte</button>
     </div>
-    <button class="switch" id="loop" role="switch">Repeat the song <span class="knob"></span></button>
+    <button class="switch" id="loop" role="switch">Repetir la canción <span class="knob"></span></button>
   </div>
 
   <div class="card">
-    <div class="label">Stop after</div>
+    <div class="label">Apagar en</div>
     <div class="row" id="timers">
-      <button class="chip" data-min="0">Never</button>
+      <button class="chip" data-min="0">Nunca</button>
       <button class="chip" data-min="30">30 min</button>
       <button class="chip" data-min="60">1 h</button>
       <button class="chip" data-min="120">2 h</button>
     </div>
   </div>
 
-  <button class="big" id="stopAll">Stop everything</button>
+  <button class="big" id="stopAll">Parar todo</button>
 </main>
 
 <audio id="noise" loop playsinline preload="auto"></audio>
@@ -187,7 +187,7 @@ setInterval(() => {
 
 function started() {
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: 'SophÍA', artist: 'Sleepy sounds',
+    navigator.mediaSession.metadata = new MediaMetadata({ title: 'SophÍA', artist: 'Sonidos para dormir',
       artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
     navigator.mediaSession.setActionHandler('pause', stopAll);
     navigator.mediaSession.setActionHandler('stop', stopAll);
@@ -197,19 +197,19 @@ function started() {
 
 // ---------- UI ----------
 const isPlaying = () => !noiseEl.paused || !songEl.paused;
-const TIMER_LABELS = { 0: 'Never', 30: '30 min', 60: '1 h', 120: '2 h' };
+const TIMER_LABELS = { 0: 'Nunca', 30: '30 min', 60: '1 h', 120: '2 h' };
 const PLAY = 'M8 5v14l11-7z', STOP = 'M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z';
 function render() {
   const nOn = !noiseEl.paused, sOn = !songEl.paused;
   $('noiseBtn').classList.toggle('on', nOn);
   $('noiseIcon').setAttribute('d', nOn ? STOP : PLAY);
-  $('noiseState').textContent = nOn ? 'Playing' : 'Tap to play';
-  $('noiseBtn').setAttribute('aria-label', nOn ? 'Stop white noise' : 'Play white noise');
+  $('noiseState').textContent = nOn ? 'Sonando' : 'Toca para oír';
+  $('noiseBtn').setAttribute('aria-label', nOn ? 'Parar el ruido blanco' : 'Poner ruido blanco');
   $('songBtn').classList.toggle('on', sOn);
   $('songIcon').setAttribute('d', sOn ? STOP : PLAY);
-  $('songTitle').textContent = songName || 'Song';
-  $('songState').textContent = !songUrl ? 'Loading…' : sOn ? 'Playing' : settings.loop ? 'Tap to play · repeats' : 'Tap to play';
-  $('songBtn').setAttribute('aria-label', (sOn ? 'Stop ' : 'Play ') + (songName || 'song'));
+  $('songTitle').textContent = songName || 'Canción';
+  $('songState').textContent = !songUrl ? 'Cargando…' : sOn ? 'Sonando' : 'Toca para oír';
+  $('songBtn').setAttribute('aria-label', (sOn ? 'Parar ' : 'Poner ') + (songName || 'la canción'));
   $('loop').classList.toggle('sel', settings.loop);
   $('loop').setAttribute('aria-checked', settings.loop);
   document.querySelectorAll('#types .chip').forEach(b => b.classList.toggle('sel', b.dataset.type === settings.type));
