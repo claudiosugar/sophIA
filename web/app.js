@@ -9,7 +9,7 @@
 
   const $ = (id) => document.getElementById(id);
 
-  let currentTab = 'hoy';
+  let currentTab = 'sonidos';
   let dayOffset = 0; // 0 = today, -1 = yesterday, etc.
   let statsDays = 7;
   let sheetOpen = false;
@@ -147,8 +147,8 @@
       closeSheet();
       return true;
     }
-    if (currentTab !== 'hoy') {
-      setTab('hoy');
+    if (currentTab !== 'sonidos') {
+      setTab('sonidos');
       return true;
     }
     return false;
@@ -1073,6 +1073,7 @@
     applyTheme();
     renderHeader();
     if (currentTab === 'hoy') renderHoy();
+    else syncNapReminder(Sleep.computePlan(Store.getState(), Date.now()));
     renderAudio();
     if (currentTab === 'resumen') renderResumen();
     if (currentTab === 'guias') renderGuias();

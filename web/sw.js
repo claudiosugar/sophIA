@@ -1,5 +1,5 @@
 // Lets SophIA open with no internet (e.g. in a dark nursery with Wi-Fi off).
-const CACHE = 'sophia-v5';
+const CACHE = 'sophia-v6';
 const FILES = [
   './',
   'index.html',

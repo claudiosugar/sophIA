@@ -45,7 +45,7 @@
   <div class="banner warn hidden" id="routeBanner">⚠ Suena por los auriculares, no por el altavoz. Con Bluetooth suele funcionar.</div>
 
   <!-- ==================== TAB 1: HOY ==================== -->
-  <section class="view active" id="view-hoy">
+  <section class="view" id="view-hoy">
     <button class="banner hint hidden" id="ageHintBanner">
       <span>Añade la fecha de nacimiento para ajustar las siestas</span>
       <span>›</span>
@@ -88,7 +88,7 @@
   </section>
 
   <!-- ==================== TAB 2: SONIDOS ==================== -->
-  <section class="view" id="view-sonidos">
+  <section class="view active" id="view-sonidos">
     <div class="tiles">
       <button class="tile" id="noiseBtn">
         <span class="dot"><svg viewBox="0 0 24 24"><path id="noiseIcon" d="M8 5v14l11-7z"/></svg></span>
@@ -178,13 +178,13 @@
 <!-- 4-Tab Bottom Navigation -->
 <nav class="bottom-nav" aria-label="Navegación principal">
   <div class="bottom-nav-inner">
-    <button class="nav-tab active" data-tab="hoy">
-      <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <span>Hoy</span>
-    </button>
-    <button class="nav-tab" data-tab="sonidos">
+    <button class="nav-tab active" data-tab="sonidos">
       <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       <span>Sonidos</span>
+    </button>
+    <button class="nav-tab" data-tab="hoy">
+      <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span>Hoy</span>
     </button>
     <button class="nav-tab" data-tab="resumen">
       <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
