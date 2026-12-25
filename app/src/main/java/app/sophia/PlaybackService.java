@@ -487,11 +487,21 @@ public class PlaybackService extends Service {
         }
     }
 
+    private String noiseLabel() {
+        switch (getNoiseType()) {
+            case NoisePlayer.PINK: return "Ruido rosa";
+            case NoisePlayer.BROWN: return "Ruido marrón";
+            case NoisePlayer.RAIN: return "Lluvia";
+            case NoisePlayer.WOMB: return "Sonido de útero";
+            default: return "Ruido blanco";
+        }
+    }
+
     private Notification buildNotification() {
         String text;
-        if (noise.isPlaying() && songPlaying) text = "Ruido blanco y canción";
+        if (noise.isPlaying() && songPlaying) text = noiseLabel() + " y canción";
         else if (songPlaying) text = "Canción";
-        else if (noise.isPlaying()) text = "Ruido blanco";
+        else if (noise.isPlaying()) text = noiseLabel();
         else text = "Parando…";
 
         PendingIntent open = PendingIntent.getActivity(this, 0,

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SophÍA</title>
-<meta name="theme-color" content="#FBF6EF">
+<meta name="theme-color" content="#FBF6EF" id="themeMeta">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,230 +12,212 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<style>
-  :root { --bg:#FBF6EF; --card:#FFFFFF; --ink:#2E2A4A; --lav:#DCD3FB; --peach:#FFD9C7;
-          --violet:#6A5ACD; --chip:#F2EEE8; --line:#EFE9E1; --muted:#6A6585; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; background:var(--bg); color:var(--ink);
-    font:16px/1.35 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
-  button { font-family:inherit; color:inherit; border:0; cursor:pointer; }
-  main { max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:12px;
-    padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)); }
-  header { display:flex; align-items:center; gap:10px; }
-  .mark { font:600 28px Georgia, "Times New Roman", serif; }
-  .mark i { color:var(--violet); }
-  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .tile { height:clamp(140px, 26vh, 220px); border-radius:30px; padding:18px; text-align:left;
-    display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; }
-  #noiseBtn { background:var(--lav); } #songBtn { background:var(--peach); }
-  .dot { flex-shrink:0; width:56px; height:56px; border-radius:28px; background:#fff; display:flex; align-items:center; justify-content:center; }
-  .tile.on .dot { background:var(--ink); }
-  .dot svg { width:22px; height:22px; fill:var(--ink); }
-  #noiseBtn.on .dot svg { fill:var(--lav); } #songBtn.on .dot svg { fill:var(--peach); }
-  .t { display:block; font-size:22px; font-weight:800; }
-  .card { background:var(--card); border-radius:26px; padding:14px; display:flex; flex-direction:column; gap:10px; }
-  .label { color:var(--muted); font-size:14px; }
-  .row { display:flex; gap:6px; }
-  .chip { flex:1; height:42px; border-radius:21px; background:var(--chip); font-size:15px; padding:0; }
-  .chip.sel { background:var(--ink); color:#fff; }
-  .switch { display:flex; justify-content:space-between; align-items:center; background:none; padding:10px 0 0;
-    border-top:1px solid var(--line); font-size:16px; font-weight:800; }
-  .knob { width:52px; height:30px; border-radius:15px; background:#CFC9DA; position:relative; transition:background .2s; }
-  .knob::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:12px; background:#fff; transition:left .2s; }
-  .switch.sel .knob { background:var(--ink); } .switch.sel .knob::after { left:25px; }
-  .big { height:56px; border-radius:28px; background:var(--ink); color:#fff; font-size:17px; font-weight:800; }
-  @media (max-height: 620px) {
-    main { gap:10px; } .tile { height:120px; padding:14px; } .dot { width:48px; height:48px; }
-    .card { padding:12px; gap:8px; } .chip { height:40px; } .big { height:50px; }
-  }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-  <header>
-    <svg width="38" height="38" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="27" fill="#2E2A4A"/><g transform="translate(54 54) scale(1.35) translate(-54 -54)"><path d="M51.12,32.06A22,22 0,1 0,74.4,60.51A18.5,18.5 0,0 1,51.12,32.06Z" fill="#FFD9C7"/><path d="M62.8,49.94a3.6,3.6 0,1 0,7.2,0a3.6,3.6 0,1 0,-7.2,0Z" fill="#DCD3FB"/><path d="M69.1,49.94L69.1,35.94L75.1,38.44" stroke="#DCD3FB" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-    <div class="mark">Soph<i>ÍA</i></div>
+
+<div class="app-shell" id="appShell">
+  <header class="topbar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 108 108" aria-hidden="true">
+        <rect width="108" height="108" rx="27" fill="#2E2A4A"/>
+        <g transform="translate(54 54) scale(1.35) translate(-54 -54)">
+          <path d="M51.12,32.06A22,22 0,1 0,74.4,60.51A18.5,18.5 0,0 1,51.12,32.06Z" fill="#FFD9C7"/>
+          <path d="M62.8,49.94a3.6,3.6 0,1 0,7.2,0a3.6,3.6 0,1 0,-7.2,0Z" fill="#DCD3FB"/>
+          <path d="M69.1,49.94L69.1,35.94L75.1,38.44" stroke="#DCD3FB" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+      <div class="mark">Soph<i>ÍA</i></div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="profileBtn" aria-label="Perfil del bebé">
+        <span id="profilePillText">Bebé</span>
+      </button>
+      <button class="icon-btn" id="nightBtn" aria-label="Modo noche" title="Modo noche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
-  <div class="tiles">
-    <button class="tile" id="noiseBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="noiseIcon" d="M8 5v14l11-7z"/></svg></span>
-      <span><span class="t">Ruido</span></span></button>
-    <button class="tile" id="songBtn"><span class="dot"><svg viewBox="0 0 24 24"><path id="songIcon" d="M8 5v14l11-7z"/></svg></span>
-      <span><span class="t" id="songTitle">Canción</span></span></button>
-  </div>
+  <button class="banner update hidden" id="updateBanner">⬆ Nueva versión · toca para actualizar</button>
+  <div class="banner warn hidden" id="routeBanner">⚠ Suena por los auriculares, no por el altavoz. Con Bluetooth suele funcionar.</div>
 
-  <div class="card">
-    <div class="row" id="types">
-      <button class="chip" data-type="white">Blanco</button>
-      <button class="chip" data-type="pink">Rosa</button>
-      <button class="chip" data-type="brown">Marrón</button>
-    </div>
-    <div class="row" id="levels">
-      <button class="chip" data-level="0.25">Suave</button>
-      <button class="chip" data-level="0.5">Medio</button>
-      <button class="chip" data-level="0.9">Fuerte</button>
-    </div>
-    <button class="switch" id="loop" role="switch">Repetir la canción <span class="knob"></span></button>
-  </div>
+  <!-- ==================== TAB 1: HOY ==================== -->
+  <section class="view active" id="view-hoy">
+    <button class="banner hint hidden" id="ageHintBanner">
+      <span>Añade la fecha de nacimiento para ajustar las siestas</span>
+      <span>›</span>
+    </button>
 
-  <div class="card">
-    <div class="label">Apagar en</div>
-    <div class="row" id="timers">
-      <button class="chip" data-min="0">Nunca</button>
-      <button class="chip" data-min="30">30 min</button>
-      <button class="chip" data-min="60">1 h</button>
-      <button class="chip" data-min="120">2 h</button>
-    </div>
-  </div>
+    <div id="heroSlot"></div>
+    <div id="activeFeedSlot"></div>
 
-  <button class="big" id="stopAll">Parar todo</button>
-</main>
+    <div class="quick-grid">
+      <button class="quick-btn" id="qBreast">
+        <span class="quick-ico q-feed">🤱</span>
+        <span>Pecho</span>
+      </button>
+      <button class="quick-btn" id="qBottle">
+        <span class="quick-ico q-bottle">🍼</span>
+        <span>Biberón</span>
+      </button>
+      <button class="quick-btn" id="qDiaper">
+        <span class="quick-ico q-diaper">💧</span>
+        <span>Pañal</span>
+      </button>
+      <button class="quick-btn" id="qMore">
+        <span class="quick-ico q-more">＋</span>
+        <span>Más</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="day-bar">
+        <div class="day-nav">
+          <button id="prevDayBtn" aria-label="Día anterior">‹</button>
+          <span class="day-label" id="dayLabel">Hoy</span>
+          <button id="nextDayBtn" aria-label="Día siguiente">›</button>
+        </div>
+        <button class="text-link" id="addPastSleepBtn">+ Sueño</button>
+      </div>
+      <div class="summary-strip" id="daySummaryStrip"></div>
+      <div class="timeline" id="timelineList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: SONIDOS ==================== -->
+  <section class="view" id="view-sonidos">
+    <div class="tiles">
+      <button class="tile" id="noiseBtn">
+        <span class="dot"><svg viewBox="0 0 24 24"><path id="noiseIcon" d="M8 5v14l11-7z"/></svg></span>
+        <span>
+          <span class="t">Ruido</span>
+          <span class="t-sub" id="noiseSub">Rosa</span>
+        </span>
+      </button>
+      <button class="tile" id="songBtn">
+        <span class="dot"><svg viewBox="0 0 24 24"><path id="songIcon" d="M8 5v14l11-7z"/></svg></span>
+        <span>
+          <span class="t" id="songTitle">Canción</span>
+          <span class="t-sub" id="songSub">Nana</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="label">Sonido ambiente</div>
+      <div class="sound-chips" id="types">
+        <button class="chip" data-type="white">Blanco</button>
+        <button class="chip" data-type="pink">Rosa</button>
+        <button class="chip" data-type="brown">Marrón</button>
+        <button class="chip" data-type="rain">Lluvia</button>
+        <button class="chip" data-type="womb">Útero</button>
+      </div>
+
+      <!-- Web volume chips (iOS compatible) -->
+      <div class="row" id="levels">
+        <button class="chip" data-level="0.25">Suave</button>
+        <button class="chip" data-level="0.5">Medio</button>
+        <button class="chip" data-level="0.9">Fuerte</button>
+      </div>
+
+      <!-- Android native continuous volume sliders -->
+      <div id="nativeSliders" style="display:none; flex-direction:column; gap:8px;">
+        <div class="slider-wrap">
+          <label for="noiseVolSlider">Ruido</label>
+          <input type="range" id="noiseVolSlider" min="0" max="100" value="77">
+        </div>
+        <div class="slider-wrap">
+          <label for="songVolSlider">Canción</label>
+          <input type="range" id="songVolSlider" min="0" max="100" value="84">
+        </div>
+      </div>
+
+      <button class="switch" id="loop" role="switch">Repetir la canción <span class="knob"></span></button>
+    </div>
+
+    <div class="card">
+      <div class="label">Apagar en</div>
+      <div class="row" id="timers">
+        <button class="chip" data-min="0">Nunca</button>
+        <button class="chip" data-min="30">30 min</button>
+        <button class="chip" data-min="60">1 h</button>
+        <button class="chip" data-min="120">2 h</button>
+      </div>
+    </div>
+
+    <button class="big" id="stopAll">Parar todo</button>
+  </section>
+
+  <!-- ==================== TAB 3: RESUMEN ==================== -->
+  <section class="view" id="view-resumen">
+    <div class="row" id="statsRangeRow">
+      <button class="chip sel" data-days="7">Últimos 7 días</button>
+      <button class="chip" data-days="14">Últimos 14 días</button>
+    </div>
+    <div id="statsContent"></div>
+  </section>
+
+  <!-- ==================== TAB 4: GUÍAS ==================== -->
+  <section class="view" id="view-guias">
+    <div id="guidesContent"></div>
+  </section>
+</div>
+
+<!-- Persistent Mini Audio Bar -->
+<div class="mini-bar hidden" id="miniBar">
+  <button class="mini-info" id="miniJumpBtn">
+    <div class="mini-title" id="miniTitle">Sonando</div>
+    <div class="mini-sub" id="miniSub">Toca para abrir Sonidos</div>
+  </button>
+  <button class="mini-stop" id="miniStopBtn">Parar</button>
+</div>
+
+<!-- 4-Tab Bottom Navigation -->
+<nav class="bottom-nav" aria-label="Navegación principal">
+  <div class="bottom-nav-inner">
+    <button class="nav-tab active" data-tab="hoy">
+      <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span>Hoy</span>
+    </button>
+    <button class="nav-tab" data-tab="sonidos">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Sonidos</span>
+    </button>
+    <button class="nav-tab" data-tab="resumen">
+      <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      <span>Resumen</span>
+    </button>
+    <button class="nav-tab" data-tab="guias">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Guías</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Bottom Sheet Modal -->
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" id="sheetBox" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheetTitle"></div>
+      <button class="sheet-close" id="sheetClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <audio id="noise" loop playsinline preload="auto"></audio>
 <audio id="song" playsinline preload="auto"></audio>
 
-<script>
-const $ = (id) => document.getElementById(id);
-const noiseEl = $('noise'), songEl = $('song');
-const settings = Object.assign(
-  { type: 'pink', level: '0.5', loop: true, timer: 0 },
-  JSON.parse(localStorage.getItem('sophia') || '{}'));
-const save = () => localStorage.setItem('sophia', JSON.stringify(settings));
-
-// ---------- Noise: render a seamless loop into a WAV file ----------
-const RATE = 32000, SECONDS = 40, FADE = RATE; // 1 s crossfade at the loop point
-let noiseUrl = null, noiseKey = '';
-
-function renderNoise(type, level) {
-  const n = RATE * SECONDS, total = n + FADE;
-  const raw = new Float32Array(total);
-  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0, brown=0;
-  for (let i = 0; i < total; i++) {
-    const w = Math.random() * 2 - 1;
-    let s;
-    if (type === 'pink') {
-      b0 = 0.99886*b0 + w*0.0555179; b1 = 0.99332*b1 + w*0.0750759;
-      b2 = 0.96900*b2 + w*0.1538520; b3 = 0.86650*b3 + w*0.3104856;
-      b4 = 0.55000*b4 + w*0.5329522; b5 = -0.7616*b5 - w*0.0168980;
-      s = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.11; b6 = w*0.115926;
-    } else if (type === 'brown') {
-      brown = (brown + 0.02*w) / 1.02; s = brown * 3.5;
-    } else s = w * 0.35;
-    raw[i] = s * level;
-  }
-  // Blend the extra tail into the start so the loop has no seam.
-  for (let i = 0; i < FADE; i++) {
-    const t = i / FADE;
-    raw[i] = raw[i] * Math.sqrt(t) + raw[n + i] * Math.sqrt(1 - t);
-  }
-  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  str(0,'RIFF'); v.setUint32(4, 36 + n*2, true); str(8,'WAVE'); str(12,'fmt ');
-  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24,RATE,true); v.setUint32(28,RATE*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
-  str(36,'data'); v.setUint32(40, n*2, true);
-  for (let i = 0; i < n; i++) {
-    const x = Math.max(-1, Math.min(1, raw[i]));
-    v.setInt16(44 + i*2, x * 32767, true);
-  }
-  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-}
-
-function prepareNoise() {
-  const key = settings.type + settings.level;
-  if (key === noiseKey) return;
-  const wasPlaying = !noiseEl.paused;
-  if (noiseUrl) URL.revokeObjectURL(noiseUrl);
-  noiseUrl = renderNoise(settings.type, parseFloat(settings.level));
-  noiseKey = key;
-  noiseEl.src = noiseUrl;
-  if (wasPlaying) noiseEl.play();
-}
-
-function playNoise() { prepareNoise(); noiseEl.play().catch(() => {}); started(); }
-function stopNoise() { noiseEl.pause(); }
-
-// ---------- Song: built into SophIA from the repository's song/ folder ----------
-let songUrl = null, songName = null;
-function playSong() {
-  if (!songUrl) return;
-  songEl.loop = settings.loop;
-  songEl.play().catch(() => {});
-  started();
-}
-function stopSong() { songEl.pause(); songEl.currentTime = 0; }
-
-songEl.addEventListener('ended', render);
-
-// ---------- Timer, lock screen ----------
-let timerEndsAt = 0;
-function setTimer(min) {
-  settings.timer = min; save();
-  timerEndsAt = min > 0 ? Date.now() + min * 60000 : 0;
-  render();
-}
-function stopAll() {
-  stopNoise(); stopSong(); timerEndsAt = 0; render();
-}
-setInterval(() => {
-  if (timerEndsAt && Date.now() >= timerEndsAt) { timerEndsAt = 0; stopAll(); }
-  if (timerEndsAt) render();
-}, 1000);
-
-function started() {
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: 'SophÍA', artist: 'Sonidos para dormir',
-      artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
-    navigator.mediaSession.setActionHandler('pause', stopAll);
-    navigator.mediaSession.setActionHandler('stop', stopAll);
-  }
-  render();
-}
-
-// ---------- UI ----------
-const isPlaying = () => !noiseEl.paused || !songEl.paused;
-const TIMER_LABELS = { 0: 'Nunca', 30: '30 min', 60: '1 h', 120: '2 h' };
-const PLAY = 'M8 5v14l11-7z', STOP = 'M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z';
-function render() {
-  const nOn = !noiseEl.paused, sOn = !songEl.paused;
-  $('noiseBtn').classList.toggle('on', nOn);
-  $('noiseIcon').setAttribute('d', nOn ? STOP : PLAY);
-  $('noiseBtn').setAttribute('aria-label', nOn ? 'Parar el ruido blanco' : 'Poner ruido blanco');
-  $('songBtn').classList.toggle('on', sOn);
-  $('songIcon').setAttribute('d', sOn ? STOP : PLAY);
-  $('songTitle').textContent = songName || 'Canción';
-  $('songBtn').setAttribute('aria-label', (sOn ? 'Parar ' : 'Poner ') + (songName || 'la canción'));
-  $('loop').classList.toggle('sel', settings.loop);
-  $('loop').setAttribute('aria-checked', settings.loop);
-  document.querySelectorAll('#types .chip').forEach(b => b.classList.toggle('sel', b.dataset.type === settings.type));
-  document.querySelectorAll('#levels .chip').forEach(b => b.classList.toggle('sel', b.dataset.level === settings.level));
-  // The chosen sleep-timer chip shows the time left.
-  const tSel = timerEndsAt ? settings.timer : 0;
-  const s = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
-  document.querySelectorAll('#timers .chip').forEach(b => {
-    const sel = +b.dataset.min === tSel;
-    b.classList.toggle('sel', sel);
-    b.textContent = sel && timerEndsAt
-      ? `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`
-      : TIMER_LABELS[b.dataset.min];
-  });
-}
-
-$('noiseBtn').onclick = () => noiseEl.paused ? playNoise() : stopNoise();
-$('songBtn').onclick = () => songEl.paused ? playSong() : stopSong();
-document.querySelectorAll('#types .chip').forEach(b => b.onclick = () => { settings.type = b.dataset.type; save(); prepareNoise(); render(); });
-document.querySelectorAll('#levels .chip').forEach(b => b.onclick = () => { settings.level = b.dataset.level; save(); prepareNoise(); render(); });
-document.querySelectorAll('#timers .chip').forEach(b => b.onclick = () => setTimer(+b.dataset.min));
-$('loop').onclick = () => { settings.loop = !settings.loop; songEl.loop = settings.loop; save(); render(); };
-$('stopAll').onclick = stopAll;
-['play', 'pause'].forEach(ev => { noiseEl.addEventListener(ev, render); songEl.addEventListener(ev, render); });
-
-// The song is built into SophIA from the repository's song/ folder.
-fetch('song.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then((builtIn) => {
-  if (builtIn) { songUrl = builtIn.file; songEl.src = songUrl; songName = builtIn.name; render(); }
-});
-render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-</script>
+<script src="store.js"></script>
+<script src="sleep-engine.js"></script>
+<script src="audio.js"></script>
+<script src="guides.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

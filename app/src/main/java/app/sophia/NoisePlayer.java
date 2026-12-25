@@ -8,11 +8,11 @@ import android.media.AudioTrack;
 import android.os.Handler;
 
 /**
- * Generates white, pink or brown noise forever and streams it to an AudioTrack.
+ * Generates white, pink, brown, rain or womb sounds forever and streams them to an AudioTrack.
  * Volume changes and start/stop are smoothed so there are never clicks or pops.
  */
 final class NoisePlayer {
-    static final int WHITE = 0, PINK = 1, BROWN = 2;
+    static final int WHITE = 0, PINK = 1, BROWN = 2, RAIN = 3, WOMB = 4;
 
     private static final int SAMPLE_RATE = 44100;
 
@@ -22,7 +22,7 @@ final class NoisePlayer {
 
     private volatile boolean running;
     private volatile boolean stopping;
-    private volatile int type = WHITE;
+    private volatile int type = PINK;
     private volatile float targetVolume = 0.6f;
     private volatile float fadeOutStep = 1f / (SAMPLE_RATE * 0.4f);
 
@@ -105,8 +105,13 @@ final class NoisePlayer {
         int seed = (int) System.nanoTime() | 1;
         // Pink noise filter state (Paul Kellet's method).
         float b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        // Brown noise state.
-        float brown = 0;
+        // Brown, rain & womb filter states.
+        float brown = 0, lp1 = 0, lp2 = 0, dropEnv = 0;
+        long sampleIndex = 0;
+        final int beatPeriod = (int) (SAMPLE_RATE * 0.91f); // ~66 BPM
+        final int secondBeatOffset = (int) (SAMPLE_RATE * 0.24f);
+        final int beatLen = (int) (SAMPLE_RATE * 0.11f);
+
         float gain = 0f;      // what we're playing at now
         float fade = 0f;      // 0..1 start/stop envelope
         final float fadeInStep = 1f / (SAMPLE_RATE * 1.5f);
@@ -135,9 +140,36 @@ final class NoisePlayer {
                     } else if (kind == BROWN) {
                         brown = (brown + 0.02f * w) / 1.02f;
                         s = brown * 3.5f;
+                    } else if (kind == RAIN) {
+                        b0 = 0.99886f * b0 + w * 0.0555179f;
+                        b1 = 0.99332f * b1 + w * 0.0750759f;
+                        b2 = 0.96900f * b2 + w * 0.1538520f;
+                        b3 = 0.86650f * b3 + w * 0.3104856f;
+                        float pink = (b0 + b1 + b2 + b3 + w * 0.25f) * 0.12f;
+                        float swell = 0.86f + 0.14f * (float) Math.sin((2.0 * Math.PI * sampleIndex) / (SAMPLE_RATE * 9.0));
+                        if ((seed & 0x3FF) == 0) dropEnv = 0.24f + ((seed >>> 10) & 0xFF) / 1024f;
+                        dropEnv *= 0.993f;
+                        lp1 = lp1 * 0.72f + (w * dropEnv) * 0.28f;
+                        s = pink * swell * 0.9f + lp1 * 0.55f;
+                    } else if (kind == WOMB) {
+                        brown = (brown + 0.016f * w) / 1.016f;
+                        lp1 = lp1 * 0.968f + brown * 0.032f;
+                        lp2 = lp2 * 0.945f + lp1 * 0.055f;
+                        int phase = (int) (sampleIndex % beatPeriod);
+                        float pulse = 0f;
+                        if (phase < beatLen) {
+                            float env = (float) Math.sin((Math.PI * phase) / beatLen);
+                            pulse = env * env * (float) Math.sin((2.0 * Math.PI * 52.0 * phase) / SAMPLE_RATE) * 0.32f;
+                        } else if (phase >= secondBeatOffset && phase < secondBeatOffset + beatLen) {
+                            int p2 = phase - secondBeatOffset;
+                            float env = (float) Math.sin((Math.PI * p2) / beatLen);
+                            pulse = env * env * (float) Math.sin((2.0 * Math.PI * 44.0 * p2) / SAMPLE_RATE) * 0.20f;
+                        }
+                        s = lp2 * 6.5f + pulse;
                     } else {
                         s = w * 0.35f;
                     }
+                    sampleIndex++;
 
                     if (isStopping) {
                         fade = Math.max(0f, fade - fadeOutStep);

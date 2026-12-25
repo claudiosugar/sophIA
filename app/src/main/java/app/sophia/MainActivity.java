@@ -1,42 +1,58 @@
 package app.sophia;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.widget.Button;
-import android.widget.SeekBar;
-import android.widget.TextView;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+/**
+ * Hosts the shared offline SophIA web app inside a full-bleed WebView and bridges
+ * audio playback to PlaybackService (speaker-while-headphones), local nap reminders,
+ * system sharing, and GitHub one-tap APK updates.
+ */
 public class MainActivity extends Activity implements PlaybackService.Listener {
 
-    private PlaybackService service;
+    private static final int REQ_FILE_CHOOSER = 101;
 
-    private TextView routeWarning, songTitle;
-    private android.view.View noiseButton, songButton;
-    private android.widget.ImageView noiseIcon, songIcon;
-    private android.widget.Switch songLoop;
-    private Button[] typeButtons, timerButtons;
-    private static final int[] TIMER_MINUTES = {0, 30, 60, 120};
-    private static final String[] TIMER_LABELS = {"Nunca", "30 min", "1 h", "2 h"};
-    private SeekBar noiseVolume, songVolume;
-    private String updateUrl;
+    private WebView webView;
+    private volatile PlaybackService service;
+    private volatile String updateUrl;
+    private ValueCallback<Uri[]> filePathCallback;
+    private boolean pageLoaded;
+    private int insetTopDp;
+    private int insetBottomDp;
 
     private final ServiceConnection connection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder binder) {
             service = ((PlaybackService.LocalBinder) binder).service();
             service.setListener(MainActivity.this);
-            loadSettingsIntoUi();
-            refresh();
+            service.setSongThenNoise(false);
+            pushAudioState();
         }
 
         @Override
@@ -45,110 +61,74 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         }
     };
 
+    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressWarnings("deprecation")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        // The volume buttons control media volume while SophIA is open.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        // Android 15+ draws apps under the status and navigation bars: keep SophIA clear of them.
-        findViewById(R.id.root).setOnApplyWindowInsetsListener((v, insets) -> {
-            int l, t, r, b;
-            if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets i = insets.getInsets(android.view.WindowInsets.Type.systemBars()
-                        | android.view.WindowInsets.Type.displayCutout());
-                l = i.left; t = i.top; r = i.right; b = i.bottom;
-            } else {
-                l = insets.getSystemWindowInsetLeft(); t = insets.getSystemWindowInsetTop();
-                r = insets.getSystemWindowInsetRight(); b = insets.getSystemWindowInsetBottom();
+
+        webView = findViewById(R.id.webView);
+        webView.setBackgroundColor(getColor(R.color.bg));
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setAllowFileAccessFromFileURLs(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+
+        webView.addJavascriptInterface(new NativeBridge(), "SophiaNative");
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                try {
+                    startActivityForResult(params.createIntent(), REQ_FILE_CHOOSER);
+                    return true;
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    return false;
+                }
             }
-            v.setPadding(l, t, r, b);
+        });
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageLoaded = true;
+                pushInsets();
+                pushAudioState();
+                if (updateUrl != null) {
+                    evalJs("window.SophiaApp && window.SophiaApp.onUpdateAvailable()");
+                }
+            }
+        });
+
+        // Forward system bar & cutout insets to CSS safe-area variables.
+        findViewById(R.id.root).setOnApplyWindowInsetsListener((v, insets) -> {
+            int topPx, bottomPx;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars()
+                                | android.view.WindowInsets.Type.displayCutout());
+                topPx = i.top;
+                bottomPx = i.bottom;
+            } else {
+                topPx = insets.getSystemWindowInsetTop();
+                bottomPx = insets.getSystemWindowInsetBottom();
+            }
+            float density = getResources().getDisplayMetrics().density;
+            insetTopDp = Math.round(topPx / density);
+            insetBottomDp = Math.round(bottomPx / density);
+            pushInsets();
             return insets;
         });
 
-        routeWarning = findViewById(R.id.routeWarning);
-        noiseIcon = findViewById(R.id.noiseIcon);
-        songTitle = findViewById(R.id.songTitle);
-        songIcon = findViewById(R.id.songIcon);
-
-        // SophÍA, with the ÍA in violet italics, as in the logo.
-        android.text.SpannableString mark = new android.text.SpannableString("SophÍA");
-        mark.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD_ITALIC), 4, 6, 0);
-        mark.setSpan(new android.text.style.ForegroundColorSpan(getColor(R.color.violet)), 4, 6, 0);
-        ((TextView) findViewById(R.id.wordmark)).setText(mark);
-        noiseButton = findViewById(R.id.noiseButton);
-        songButton = findViewById(R.id.songButton);
-        noiseVolume = findViewById(R.id.noiseVolume);
-        songVolume = findViewById(R.id.songVolume);
-        songLoop = findViewById(R.id.songLoop);
-        typeButtons = new Button[]{
-                findViewById(R.id.typeWhite), findViewById(R.id.typePink), findViewById(R.id.typeBrown)};
-        timerButtons = new Button[]{
-                findViewById(R.id.timerOff), findViewById(R.id.timer30),
-                findViewById(R.id.timer60), findViewById(R.id.timer120)};
-
-        noiseButton.setOnClickListener(v -> {
-            if (service == null) return;
-            askForNotificationPermission();
-            if (service.isNoisePlaying()) service.stopNoise();
-            else service.playNoise();
-        });
-
-        songButton.setOnClickListener(v -> {
-            if (service == null) return;
-            if (!service.hasSong()) return;
-            askForNotificationPermission();
-            if (service.isSongPlaying()) service.stopSong();
-            else service.playSong();
-        });
-
-        for (int i = 0; i < typeButtons.length; i++) {
-            final int type = i;
-            typeButtons[i].setOnClickListener(v -> {
-                if (service != null) service.setNoiseType(type);
-            });
-        }
-
-        for (int i = 0; i < timerButtons.length; i++) {
-            final int minutes = TIMER_MINUTES[i];
-            timerButtons[i].setOnClickListener(v -> {
-                if (service != null) service.setTimer(minutes);
-            });
-        }
-
-        noiseVolume.setOnSeekBarChangeListener(new SliderListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
-                if (fromUser && service != null) service.setNoiseVolume(toVolume(progress));
-            }
-        });
-        songVolume.setOnSeekBarChangeListener(new SliderListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
-                if (fromUser && service != null) service.setSongVolume(toVolume(progress));
-            }
-        });
-
-        songLoop.setOnCheckedChangeListener((b, checked) -> {
-            if (service != null) service.setSongLoop(checked);
-            refresh();
-        });
-
-        Button update = findViewById(R.id.updateButton);
-        update.setOnClickListener(v -> {
-            if (updateUrl == null) return;
-            if (Updater.install(this, updateUrl, () -> {
-                update.setEnabled(true);
-                update.setText("⬆  Falló la actualización · toca para reintentar");
-            })) {
-                update.setEnabled(false);
-                update.setText("Descargando actualización…");
-            }
-        });
-
-        findViewById(R.id.stopAll).setOnClickListener(v -> {
-            if (service != null) service.stopAll(1.5f);
-        });
+        webView.loadUrl("file:///android_asset/index.html");
     }
 
     @Override
@@ -157,10 +137,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         bindService(new Intent(this, PlaybackService.class), connection, Context.BIND_AUTO_CREATE);
         Updater.check(this, (build, url) -> {
             updateUrl = url;
-            Button update = findViewById(R.id.updateButton);
-            update.setEnabled(true);
-            update.setText("⬆  Nueva versión · toca para actualizar");
-            update.setVisibility(android.view.View.VISIBLE);
+            if (pageLoaded) {
+                evalJs("window.SophiaApp && window.SophiaApp.onUpdateAvailable()");
+            }
         });
     }
 
@@ -172,72 +151,96 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         super.onStop();
     }
 
-    // Sliders feel more natural on a curved scale: small moves near the bottom stay quiet.
-    private static float toVolume(int progress) {
-        float p = progress / 100f;
-        return p * p;
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE_CHOOSER && filePathCallback != null) {
+            Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            filePathCallback.onReceiveValue(result);
+            filePathCallback = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
-    private static int toProgress(float volume) {
-        return Math.round((float) Math.sqrt(volume) * 100f);
-    }
-
-    private void loadSettingsIntoUi() {
-        noiseVolume.setProgress(toProgress(service.getNoiseVolume()));
-        songVolume.setProgress(toProgress(service.getSongVolume()));
-        songLoop.setChecked(service.getSongLoop());
-        // "Start white noise when the song ends" is no longer offered.
-        service.setSongThenNoise(false);
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (webView != null && pageLoaded) {
+            webView.evaluateJavascript(
+                    "window.SophiaApp ? window.SophiaApp.handleBack() : false",
+                    value -> {
+                        if (!"true".equals(value)) {
+                            finish();
+                        }
+                    });
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
     public void onPlaybackChanged() {
-        runOnUiThread(this::refresh);
-    }
-
-    private void refresh() {
-        if (service == null) return;
-
-        boolean noiseOn = service.isNoisePlaying();
-        setTile(noiseButton, noiseIcon, noiseOn, R.color.lavender);
-        noiseButton.setContentDescription(noiseOn ? "Parar el ruido blanco" : "Poner ruido blanco");
-
-        int type = service.getNoiseType();
-        for (int i = 0; i < typeButtons.length; i++) typeButtons[i].setSelected(i == type);
-
-        boolean songOn = service.isSongPlaying();
-        String name = service.getSongName();
-        songTitle.setText(name == null ? "Canción" : name);
-        setTile(songButton, songIcon, songOn, R.color.peach);
-        songButton.setContentDescription((songOn ? "Parar " : "Poner ") + songTitle.getText());
-
-        // Sleep timer: the chosen chip shows the time left.
-        long left = service.timerRemaining();
-        int choice = left > 0 ? service.getTimerChoice() : 0;
-        for (int i = 0; i < timerButtons.length; i++) {
-            boolean sel = TIMER_MINUTES[i] == choice;
-            timerButtons[i].setSelected(sel);
-            if (sel && left > 0) {
-                long sec = left / 1000;
-                timerButtons[i].setText(String.format("%d:%02d:%02d", sec / 3600, (sec / 60) % 60, sec % 60));
-            } else {
-                timerButtons[i].setText(TIMER_LABELS[i]);
+        runOnUiThread(() -> {
+            PlaybackService s = service;
+            if (s != null) {
+                String err = s.takeLastError();
+                if (err != null) Toast.makeText(this, err, Toast.LENGTH_LONG).show();
             }
-        }
-
-        // Only speak up when the phone sends SophIA somewhere other than the speaker.
-        routeWarning.setVisibility(service.route() == PlaybackService.Route.ELSEWHERE
-                ? android.view.View.VISIBLE : android.view.View.GONE);
-
-        String error = service.takeLastError();
-        if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+            pushAudioState();
+        });
     }
 
-    // A playing tile shows a stop button on dark ink; an idle one, a play button on white.
-    private void setTile(android.view.View tile, android.widget.ImageView icon, boolean on, int tileColor) {
-        icon.setBackgroundResource(on ? R.drawable.circle_ink : R.drawable.circle_white);
-        icon.setImageResource(on ? R.drawable.ic_stop : R.drawable.ic_play);
-        icon.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(on ? tileColor : R.color.ink)));
+    private void pushInsets() {
+        if (!pageLoaded) return;
+        evalJs("window.SophiaApp && window.SophiaApp.setInsets(" + insetTopDp + "," + insetBottomDp + ")");
+    }
+
+    private void pushAudioState() {
+        if (!pageLoaded) return;
+        String json = buildAudioStateJson();
+        evalJs("window.SophiaAudio && window.SophiaAudio.onNativeState(" + JSONObject.quote(json) + ")");
+    }
+
+    private void evalJs(String script) {
+        if (webView != null) {
+            webView.evaluateJavascript(script, null);
+        }
+    }
+
+    private String buildAudioStateJson() {
+        JSONObject o = new JSONObject();
+        PlaybackService s = service;
+        try {
+            if (s == null) {
+                o.put("noisePlaying", false);
+                o.put("songPlaying", false);
+                o.put("noiseType", NoisePlayer.PINK);
+                o.put("noiseVolume", 0.6);
+                o.put("songVolume", 0.7);
+                o.put("songLoop", true);
+                o.put("songName", "Canción");
+                o.put("hasSong", true);
+                o.put("timerChoice", 0);
+                o.put("timerRemainingMs", 0);
+                o.put("routeWarning", false);
+            } else {
+                o.put("noisePlaying", s.isNoisePlaying());
+                o.put("songPlaying", s.isSongPlaying());
+                o.put("noiseType", s.getNoiseType());
+                o.put("noiseVolume", s.getNoiseVolume());
+                o.put("songVolume", s.getSongVolume());
+                o.put("songLoop", s.getSongLoop());
+                String name = s.getSongName();
+                o.put("songName", name == null ? "Canción" : name);
+                o.put("hasSong", s.hasSong());
+                o.put("timerChoice", s.getTimerChoice());
+                o.put("timerRemainingMs", s.timerRemaining());
+                o.put("routeWarning", s.route() == PlaybackService.Route.ELSEWHERE);
+            }
+        } catch (Exception ignored) {
+        }
+        return o.toString();
     }
 
     private void askForNotificationPermission() {
@@ -247,13 +250,175 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         }
     }
 
-    private abstract static class SliderListener implements SeekBar.OnSeekBarChangeListener {
-        @Override
-        public void onStartTrackingTouch(SeekBar s) {
+    @SuppressWarnings("deprecation")
+    private void applySystemBarColors(boolean night) {
+        int bg = night ? Color.parseColor("#131122") : getColor(R.color.bg);
+        Window w = getWindow();
+        w.setStatusBarColor(bg);
+        w.setNavigationBarColor(bg);
+        if (webView != null) webView.setBackgroundColor(bg);
+        findViewById(R.id.root).setBackgroundColor(bg);
+
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(night ? 0 : mask, mask);
+            }
+        } else {
+            int flags = w.getDecorView().getSystemUiVisibility();
+            int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            w.getDecorView().setSystemUiVisibility(night ? (flags & ~lightFlags) : (flags | lightFlags));
+        }
+    }
+
+    private PendingIntent reminderPendingIntent(String title, String body) {
+        Intent i = new Intent(this, ReminderReceiver.class);
+        if (title != null) i.putExtra(ReminderReceiver.EXTRA_TITLE, title);
+        if (body != null) i.putExtra(ReminderReceiver.EXTRA_BODY, body);
+        return PendingIntent.getBroadcast(
+                this,
+                42,
+                i,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private final class NativeBridge {
+
+        @JavascriptInterface
+        public String getAudioState() {
+            return buildAudioStateJson();
         }
 
-        @Override
-        public void onStopTrackingTouch(SeekBar s) {
+        @JavascriptInterface
+        public void playNoise() {
+            runOnUiThread(() -> {
+                askForNotificationPermission();
+                if (service != null) service.playNoise();
+            });
+        }
+
+        @JavascriptInterface
+        public void stopNoise() {
+            runOnUiThread(() -> {
+                if (service != null) service.stopNoise();
+            });
+        }
+
+        @JavascriptInterface
+        public void setNoiseType(int type) {
+            runOnUiThread(() -> {
+                if (service != null) service.setNoiseType(type);
+            });
+        }
+
+        @JavascriptInterface
+        public void setNoiseVolume(float v) {
+            runOnUiThread(() -> {
+                if (service != null) service.setNoiseVolume(Math.max(0f, Math.min(1f, v)));
+            });
+        }
+
+        @JavascriptInterface
+        public void playSong() {
+            runOnUiThread(() -> {
+                askForNotificationPermission();
+                if (service != null && service.hasSong()) service.playSong();
+            });
+        }
+
+        @JavascriptInterface
+        public void stopSong() {
+            runOnUiThread(() -> {
+                if (service != null) service.stopSong();
+            });
+        }
+
+        @JavascriptInterface
+        public void setSongLoop(boolean loop) {
+            runOnUiThread(() -> {
+                if (service != null) {
+                    service.setSongLoop(loop);
+                    pushAudioState();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setSongVolume(float v) {
+            runOnUiThread(() -> {
+                if (service != null) service.setSongVolume(Math.max(0f, Math.min(1f, v)));
+            });
+        }
+
+        @JavascriptInterface
+        public void setTimer(int minutes) {
+            runOnUiThread(() -> {
+                if (service != null) service.setTimer(minutes);
+            });
+        }
+
+        @JavascriptInterface
+        public void stopAll() {
+            runOnUiThread(() -> {
+                if (service != null) service.stopAll(1.5f);
+            });
+        }
+
+        @JavascriptInterface
+        public void setNightMode(boolean night) {
+            runOnUiThread(() -> applySystemBarColors(night));
+        }
+
+        @JavascriptInterface
+        public void scheduleReminder(long epochMs, String title, String body) {
+            runOnUiThread(() -> {
+                askForNotificationPermission();
+                AlarmManager am = getSystemService(AlarmManager.class);
+                if (am == null || epochMs <= System.currentTimeMillis()) return;
+                PendingIntent pi = reminderPendingIntent(title, body);
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, epochMs, pi);
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelReminder() {
+            runOnUiThread(() -> {
+                AlarmManager am = getSystemService(AlarmManager.class);
+                if (am == null) return;
+                am.cancel(reminderPendingIntent(null, null));
+            });
+        }
+
+        @JavascriptInterface
+        public void shareText(String title, String text) {
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_SUBJECT, title);
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(send, title));
+            });
+        }
+
+        @JavascriptInterface
+        public boolean hasUpdate() {
+            return updateUrl != null;
+        }
+
+        @JavascriptInterface
+        public boolean installUpdate() {
+            final String url = updateUrl;
+            if (url == null) return false;
+            runOnUiThread(() -> {
+                boolean started = Updater.install(MainActivity.this, url, () ->
+                        evalJs("window.SophiaApp && window.SophiaApp.onUpdateFailed()"));
+                if (!started) {
+                    evalJs("window.SophiaApp && window.SophiaApp.onUpdateAvailable()");
+                }
+            });
+            return true;
         }
     }
 }

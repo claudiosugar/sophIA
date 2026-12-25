@@ -32,8 +32,8 @@ android {
     }
 
     sourceSets {
-        // The song in the repository's song/ folder is built into the app.
-        main.assets.srcDir '../song'
+        // Both the song in song/ and the shared web UI in web/ are built into the app.
+        main.assets.srcDirs = ['../song', '../web']
     }
 
     androidResources {
